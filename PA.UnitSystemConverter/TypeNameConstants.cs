@@ -9,6 +9,7 @@ internal static class TypeNameConstants
     internal const string ConvertibleValueAttribute = $"{CoreNamespace}.ConvertibleValueAttribute";
     internal const string ConvertibleValueCollectionAttribute = $"{CoreNamespace}.ConvertibleValueCollectionAttribute";
     internal const string ConvertibleCollectionAttribute = $"{CoreNamespace}.ConvertibleCollectionAttribute";
+    internal const string ConvertiblePropertyAttribute = $"{CoreNamespace}.ConvertiblePropertyAttribute";
     internal const string ConvertibleInterface = $"{CoreNamespace}.IConvertible";
     internal const string ConvertibleClassInterface = $"{CoreNamespace}.IConvertibleClass";
     internal const string ConvertibleRecordInterface = $"{CoreNamespace}.IConvertibleRecord";

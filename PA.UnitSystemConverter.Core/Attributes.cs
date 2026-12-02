@@ -58,3 +58,8 @@ public class ConvertibleValueCollectionAttribute<T> : Attribute
 public class ConvertibleCollectionAttribute : Attribute
 {
 }
+
+[AttributeUsage(AttributeTargets.Property | AttributeTargets.Field | AttributeTargets.Parameter, Inherited = false, AllowMultiple = false)]
+public class ConvertiblePropertyAttribute : Attribute
+{
+}

@@ -29,6 +29,9 @@ public partial class ModelCollectionClass
 {
     [ConvertibleCollection]
     public IEnumerable<ModelClass> Tests { get; set; }
+
+    [ConvertibleProperty]
+    public ModelClass MyModel { get; set; }
     public string Type => "Class";
 }
 
@@ -41,4 +44,5 @@ public partial record ModelRecord(
 [Convertible]
 public partial record ModelCollectionRecord(
     [ConvertibleCollection] IEnumerable<ModelRecord> Tests,
+    [ConvertibleProperty] ModelRecord MyModel, 
     string Type = "Record");

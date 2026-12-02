@@ -68,11 +68,14 @@ internal class PropertyInfo
             .FirstOrDefault(x => x.FullName.StartsWith($"{TypeNameConstants.ConvertibleValueAttribute}<"));
         var collectionAttribute = attributes
             .FirstOrDefault(x => x.FullName == TypeNameConstants.ConvertibleCollectionAttribute);
+        var propertyAttribute = attributes
+            .FirstOrDefault(x => x.FullName == TypeNameConstants.ConvertiblePropertyAttribute);
 
         IsValueCollection = valueCollectionAttribute != null;
         IsValue = valueAttribute != null;
         IsCollection = collectionAttribute != null;
-        IsConvertible = IsValueCollection || IsValue || IsCollection;
+        IsProperty = propertyAttribute != null;
+        IsConvertible = IsValueCollection || IsValue || IsCollection || IsProperty;
 
         if(IsValue || IsValueCollection)
         {
@@ -96,6 +99,7 @@ internal class PropertyInfo
     public bool IsValueCollection { get; }
     public bool IsCollection { get; }
     public bool IsValue { get; }
+    public bool IsProperty { get; }
     public string ConversionTypeFullName { get;  }
     public string ConversionTypeName { get; }
     public bool HasConverter { get; }

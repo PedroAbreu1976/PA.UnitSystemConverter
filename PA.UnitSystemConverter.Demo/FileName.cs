@@ -6,26 +6,26 @@ namespace PA.UnitSystemConverter.Core;
 public interface ITypeConverter<TSource, TTarget>
     where TTarget : IConvertible<TTarget>
 {
-    TTarget? Convert(TSource source);
-    TSource? ConvertBack(TTarget target);
+    TTarget? Convert(TSource? source);
+    TSource? ConvertBack(TTarget? target);
 }
 
 public abstract class TypeConverter<TSource, TTarget> : ITypeConverter<TSource, TTarget>
     where TTarget : IConvertible<TTarget>
 {
 
-    public abstract TTarget? Convert(TSource source);
-    public abstract TSource? ConvertBack(TTarget target);
+    public abstract TTarget? Convert(TSource? source);
+    public abstract TSource? ConvertBack(TTarget? target);
 }
 
 public class GenericTypeConverter<T>: TypeConverter<T, T>
     where T : IConvertible<T>
 {
-    public override T? Convert(T source)
+    public override T? Convert(T? source)
     {
         return source;
     }
-    public override T? ConvertBack(T target)
+    public override T? ConvertBack(T? target)
     {
         return target;
     }
@@ -33,11 +33,11 @@ public class GenericTypeConverter<T>: TypeConverter<T, T>
 
 public class ModelClassTypeConverter : TypeConverter<IModel, ModelClass>
 {
-    public override ModelClass? Convert(IModel source)
+    public override ModelClass? Convert(IModel?  source)
     {
         return source as ModelClass;
     }
-    public override IModel? ConvertBack(ModelClass target)
+    public override IModel? ConvertBack(ModelClass? target)
     {
         return target;
     }
