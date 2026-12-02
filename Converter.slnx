@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="PA.UnitSystemConverter.Core/PA.UnitSystemConverter.Core.csproj" Id="fa576fa9-047d-4eb5-af1b-b4f489e90fe1" />
+  <Project Path="PA.UnitSystemConverter.Demo/PA.UnitSystemConverter.Demo.csproj" Id="a8cca91e-043f-4500-bde7-42bc00cb9a73" />
+  <Project Path="PA.UnitSystemConverter/PA.UnitSystemConverter.csproj" Id="26a420fc-524a-434d-b1f2-b4a8db536f7e" />
+</Solution>

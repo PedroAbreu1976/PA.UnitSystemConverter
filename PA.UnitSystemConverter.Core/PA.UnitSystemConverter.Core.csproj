@@ -1,0 +1,13 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>netstandard2.1</TargetFramework>
+		<LangVersion>latest</LangVersion>
+		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+		<Version>0.0.1</Version>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!--<PackageReference Include="System.Collections.Immutable" Version="11.0.0" />-->
+		<!--<PackageReference Include="System.Numerics.Tensors" Version="11.*" />-->
+	</ItemGroup>
+</Project>

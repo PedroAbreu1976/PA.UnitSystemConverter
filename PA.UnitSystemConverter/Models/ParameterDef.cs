@@ -1,0 +1,38 @@
+﻿using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace PA.UnitSystemConverter.Models
+{
+    internal record ParameterDef
+    {
+        public ParameterDef(IParameterSymbol symbol)
+        {
+            var modifier = symbol.RefKind switch
+            {
+                RefKind.Ref => "ref ",
+                RefKind.Out => "out ",
+                RefKind.In => "in ",
+                _ => string.Empty
+            };
+            Name = symbol.Name;
+            
+            Call = $"{modifier}{symbol.Name}";
+            ValueInterpolation = $"{{{symbol.Name}}}";
+            Type = Type.GetType(symbol.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat));
+            TypeFullName = symbol.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+            Definition = $"{modifier}{TypeFullName} {symbol.Name}";
+            Attributes = symbol.GetAttributes().Select(x => new AttributeDef(x));
+        }
+
+        public string Name { get; }
+        public Type Type { get; } 
+        public string TypeFullName { get; }
+        public string Definition { get; } 
+        public string Call { get; } 
+        public string ValueInterpolation { get; }
+        public IEnumerable<AttributeDef> Attributes { get; }
+    }
+}

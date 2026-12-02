@@ -1,0 +1,236 @@
+﻿using Microsoft.CodeAnalysis;
+using PA.UnitSystemConverter.Extensions;
+using PA.UnitSystemConverter.Models;
+using PA.UnitSystemConverter.Writers;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace PA.UnitSystemConverter;
+
+internal static class ConvertibleClassCreator
+{
+    internal static void CreateConvertibleClass(this SourceProductionContext context, ClassDef classDef)
+    {
+        var fileWriter = CreateFileWriter(classDef);
+        context.AddSource($"{classDef.Name}.partial.convertible.g.cs", fileWriter.ToString());
+    }
+
+    private static FileWriter CreateFileWriter(ClassDef classDef) =>
+        new FileWriter
+        {
+            Namespace = classDef.Namespace,
+            Usings = [TypeNameConstants.CoreNamespace, TypeNameConstants.CoreExtensionsNamespace],
+            TypeWriters =
+            [
+                classDef.CreateClassWriter(),
+            ]
+        };
+
+    private static ClassWriter CreateClassWriter(this ClassDef classDef)
+    {
+        var info = new ConvertibleClassInfo(classDef);
+
+        var allFields = info.GetFieldWriters();
+        var methodWriters = info.GetMethodWriters();
+        var convertibleInterface = info.IsRecord
+            ? $"{TypeNameConstants.ConvertibleRecordInterface}<{classDef.Name}>"
+            : $"{TypeNameConstants.ConvertibleClassInterface}<{classDef.Name}>";
+
+        return new ClassWriter
+        {
+            Name = classDef.Name,
+            IsRecord = classDef.IsRecord,
+            IsPartial = true,
+            Interfaces = [convertibleInterface],
+            Comments = info.DefaultUnitSystem,
+            MethodWriters = methodWriters,
+            FieldWriters = allFields
+        };
+    }
+
+    private static IEnumerable<ClassMethodWriter> GetMethodWriters(this ConvertibleClassInfo classInfo)
+    {
+        var getUnitSystemStatusMethod = new ClassMethodWriter
+        {
+            Name = "GetUnitSystemStatus",
+            ReturnType = TypeNameConstants.UnitSystemStatus,
+            Body = "return _UnitSystemStatus;"
+        };
+        var unitInfoMethods = classInfo.Properties
+                    .Where(x => x.HasConverter)
+                    .Select(x => new ClassMethodWriter
+                    {
+                        Name = $"Get{x.PropertyName}Units",
+                        ReturnType = TypeNameConstants.UnitInfo,
+                        Body = $"return _{x.PropertyName}Units;",
+                    });
+
+        return
+        [
+            getUnitSystemStatusMethod,
+            .. unitInfoMethods,
+            classInfo.CreateToMetricMethod(),
+            classInfo.CreateToImperialMethod(),
+            classInfo.CreateToOriginalMethod()
+        ];
+    }
+
+    private static IEnumerable<FieldWriter> GetFieldWriters(this ConvertibleClassInfo classInfo)
+    {
+        var converterFields = classInfo.Converters
+            .Select(x => new FieldWriter
+            {
+                Name = $"_{x.Name}",
+                TypeName = x.FullName,
+                Value = $"ConversionRegistry.GetConversion<{x.FullName}>()",
+                IsReadonly = true,
+                IsStatic = true
+            });
+        var unitSystemStatusField = new FieldWriter
+        {
+            Name = "_UnitSystemStatus",
+            TypeName = TypeNameConstants.UnitSystemStatus,
+            Value = "UnitSystemStatus.Original"
+        };
+        var unitInfoFields = classInfo.Properties
+            .Where(x => x.HasConverter)
+            .Select(x => new FieldWriter
+            {
+                Comment = x.HasUnitSystemArgument.ToString(),
+                Name = $"_{x.PropertyName}Units",
+                TypeName = TypeNameConstants.UnitInfo,
+                Value = $"(({TypeNameConstants.UnitSystem}){x.DefaultUnitSystem}).GetInfo(_{x.ConversionTypeName})"
+            });
+
+        return 
+        [
+            .. converterFields, 
+            unitSystemStatusField, 
+            .. unitInfoFields
+        ];
+    }
+
+    private static string GetFieldValueText(this ConvertibleClassInfo classInfo, string methodName = null) =>
+        classInfo.IsRecord
+            ? classInfo.GetRecordFieldValueText(methodName)
+            : classInfo.GetClassFieldValueText(methodName);
+
+    private static string GetClassFieldValueText(this ConvertibleClassInfo classInfo, string methodName = null) =>
+        classInfo.Properties
+            .Where(x => x.IsValue || x.IsValueCollection)
+            .Select(x => $"{x.PropertyName} = _{x.PropertyName}Units.UnitSystem.To{methodName ?? x.DefaultUnitSystemName}({x.PropertyName}, _{x.ConversionTypeName});")
+            .Join("\n");
+
+    private static string GetRecordFieldValueText(this ConvertibleClassInfo classInfo, string methodName = null) =>
+    classInfo.Properties
+        .Where(x => x.IsValue || x.IsValueCollection)
+        .Select(x => $"{x.PropertyName} = _{x.PropertyName}Units.UnitSystem.To{methodName ?? x.DefaultUnitSystemName}({x.PropertyName}, _{x.ConversionTypeName}), // {x.HasUnitSystemArgument}")
+        .Join("\n");
+
+    private static string GetFieldUnitsText(this ConvertibleClassInfo classInfo, string methodName = null) =>
+        classInfo.IsRecord ?
+            classInfo.GetRecordFieldUnitsText(methodName) :
+            classInfo.GetClassFieldUnitsText(methodName);
+
+    private static string GetClassFieldUnitsText(this ConvertibleClassInfo classInfo, string methodName = null) =>
+        classInfo.Properties
+            .Where(x => x.IsValue || x.IsValueCollection)
+            .Select(x => $"_{x.PropertyName}Units = UnitSystem.{methodName ?? x.DefaultUnitSystemName}.GetInfo(_{x.ConversionTypeName});")
+            .Join("\n");
+
+    private static string GetRecordFieldUnitsText(this ConvertibleClassInfo classInfo, string methodName = null) =>
+        classInfo.Properties
+            .Where(x => x.IsValue || x.IsValueCollection)
+            .Select(x => $"_{x.PropertyName}Units = UnitSystem.{methodName ?? x.DefaultUnitSystemName}.GetInfo(_{x.ConversionTypeName}),")
+            .Join("\n");
+
+    private static string GetFieldCollectionText(this ConvertibleClassInfo classInfo, string methodName = null) =>
+        classInfo.IsRecord ?
+            classInfo.GetRecordFieldCollectionText(methodName) :
+            classInfo.GetClassFieldCollectionText(methodName);
+
+    private static string GetClassFieldCollectionText(this ConvertibleClassInfo classInfo, string methodName = null) =>
+        classInfo.Properties
+            .Where(x => x.IsCollection)
+            .Select(x => $"{x.PropertyName}.To{methodName ?? "Original"}();")
+            .Join("\n");
+
+    private static string GetRecordFieldCollectionText(this ConvertibleClassInfo classInfo, string methodName = null) =>
+        classInfo.Properties
+            .Where(x => x.IsCollection)
+            .Select(x => $"{x.PropertyName} = {x.PropertyName}.To{methodName ?? "Original"}(),")
+            .Join("\n");
+
+    private static string GetBodyText(this ConvertibleClassInfo classInfo, 
+        string fieldValueText,
+        string fieldUnitsText,
+        string fieldValueCollectionText,
+        string UniSystem)
+    {
+        if (classInfo.IsRecord)
+        {
+            return $@"
+return this with
+{{
+    {fieldValueText}
+    {fieldUnitsText}
+    {fieldValueCollectionText}
+    _UnitSystemStatus = UnitSystemStatus.{UniSystem}
+}};";
+        }
+        else
+        {
+            return $@"
+{fieldValueText}
+{fieldUnitsText}
+{fieldValueCollectionText}
+_UnitSystemStatus = UnitSystemStatus.{UniSystem};
+return this;";
+        }
+    }
+
+
+    private static ClassMethodWriter CreateToMetricMethod(this ConvertibleClassInfo classInfo)
+    {
+        var fieldValueText = classInfo.GetFieldValueText("Metric");
+        var fieldUnitsText = classInfo.GetFieldUnitsText("Metric");
+        var fieldValueCollectionText = classInfo.GetFieldCollectionText("Metric");
+
+        return new ClassMethodWriter
+        {
+            Name = "ToMetric",
+            ReturnType = classInfo.FullName,
+            Body = classInfo.GetBodyText(fieldValueText, fieldUnitsText, fieldValueCollectionText, "Metric")
+        };
+    }
+
+    private static ClassMethodWriter CreateToImperialMethod(this ConvertibleClassInfo classInfo)
+    {
+        var fieldValueText = classInfo.GetFieldValueText("Imperial");
+        var fieldUnitsText = classInfo.GetFieldUnitsText("Imperial");
+        var fieldValueCollectionText = classInfo.GetFieldCollectionText("Imperial");
+
+        return new ClassMethodWriter
+        {
+            Name = "ToImperial",
+            ReturnType = classInfo.FullName,
+            Body = classInfo.GetBodyText(fieldValueText, fieldUnitsText, fieldValueCollectionText, "Imperial")
+        };
+    }
+
+    private static ClassMethodWriter CreateToOriginalMethod(this ConvertibleClassInfo classInfo)
+    {
+        var fieldValueText = classInfo.GetFieldValueText();
+        var fieldUnitsText = classInfo.GetFieldUnitsText();
+        var fieldValueCollectionText = classInfo.GetFieldCollectionText();
+
+        return new ClassMethodWriter
+        {
+            Name = "ToOriginal",
+            ReturnType = classInfo.FullName,
+            Body = classInfo.GetBodyText(fieldValueText, fieldUnitsText, fieldValueCollectionText, "Original")
+        };
+    }
+
+
+}
