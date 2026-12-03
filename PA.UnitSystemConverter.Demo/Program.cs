@@ -1,8 +1,10 @@
 ﻿using PA.UnitSystemConverter.Core;
-using PA.UnitSystemConverter.Demo;
 using PA.UnitSystemConverter.Demo.Model;
 using PA.UnitSystemConverter.Test;
 
+ConversionRegistry.RegisterConversion(new DummyConversion());
+
+Console.WriteLine(typeof(TypeCasterAttribute<>).FullName);
 
 Console.WriteLine(EnumerableCasterTest.Run());
 
@@ -63,26 +65,26 @@ LogModel(modelCollectionRecord.Tests.First(), UnitSystemStatus.Metric);
 modelCollectionRecord = modelCollectionRecord.ToOriginal();
 LogModel(modelCollectionRecord.Tests.First(), UnitSystemStatus.Original);
 
-// Register
-TypeCasterRegistry.RegisterCaster<IModel, ModelClass>(new ModelClassTypeCaster());
+//// Register
+//TypeCasterRegistry.RegisterCaster<IModel, ModelClass>(new ModelClassTypeCaster());
 
-// Initial Property
-var listIModel = modelCollectionClass.Tests.Cast<IModel>().ToList();
+//// Initial Property
+//var listIModel = modelCollectionClass.Tests.Cast<IModel>().ToList();
 
-// Define casters
-var modelTypeCaster = TypeCasterRegistry.GetCaster<IModel, ModelClass>();
-var enumerableConverter = EnumerableCasterRegistry.GetCaster<List<IModel>>();
+//// Define casters
+//var modelTypeCaster = TypeCasterRegistry.GetCaster<IModel, ModelClass>();
+//var enumerableConverter = EnumerableCasterRegistry.GetCaster<List<IModel>>();
 
-// Convert to IEnumerable<ModelClass>
-var enumerableModelClass = listIModel.Select(modelTypeCaster.Cast);
+//// Convert to IEnumerable<ModelClass>
+//var enumerableModelClass = listIModel.Select(modelTypeCaster.Cast);
 
-// Operate on IEnumerable<ModelClass>
+//// Operate on IEnumerable<ModelClass>
 
-// Convert back to IEnumerable<IModel>
-var enumerableIModel = enumerableModelClass.Select(modelTypeCaster.CastBack);
-// Convert back to List<IModel>
-var listModelClass = enumerableConverter?.Cast(enumerableIModel) as List<IModel>;
-Console.WriteLine($"List<IModel>: {string.Join(", ", listModelClass.Select(x=>x.Distance))}");
+//// Convert back to IEnumerable<IModel>
+//var enumerableIModel = enumerableModelClass.Select(modelTypeCaster.CastBack);
+//// Convert back to List<IModel>
+//var listModelClass = enumerableConverter?.Cast(enumerableIModel) as List<IModel>;
+//Console.WriteLine($"List<IModel>: {string.Join(", ", listModelClass.Select(x=>x.Distance))}");
 
 
 

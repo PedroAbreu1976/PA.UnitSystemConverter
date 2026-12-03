@@ -13,9 +13,6 @@ internal class AttributeDef
         Name = attributeData.AttributeClass?.Name;
         FullName = attributeData.AttributeClass?.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
         Namespace = attributeData.AttributeClass?.ContainingNamespace?.ToDisplayString();
-        //Arguments = attributeData.NamedArguments
-        //    .Where(x => x.Value.Kind != TypedConstantKind.Error)
-        //    .Select(x => new AttributeArgumentDef(x.Key, x.Value));
 
         Arguments = (attributeData?.ConstructorArguments ?? Enumerable.Empty<TypedConstant>())
             .Where(x => !x.IsNull)

@@ -63,3 +63,10 @@ public class ConvertibleCollectionAttribute : Attribute
 public class ConvertiblePropertyAttribute : Attribute
 {
 }
+
+[AttributeUsage(AttributeTargets.Property | AttributeTargets.Field | AttributeTargets.Parameter, Inherited = false, AllowMultiple = false)]
+public class TypeCasterAttribute<TCaster> : Attribute
+    where TCaster : ITypeCaster, new()
+{
+    public TCaster Caster { get; } = new();
+}

@@ -86,6 +86,17 @@ internal static class ConvertibleClassCreator
                 IsReadonly = true,
                 IsStatic = true
             });
+
+        var typeCasters = classInfo.TypeCasters
+            .Select(x => new FieldWriter
+            {
+                Name = $"_{x.Name}",
+                TypeName = x.FullName,
+                Value = $"new()",
+                IsReadonly = true,
+                IsStatic = true
+            });
+
         var unitSystemStatusField = new FieldWriter
         {
             Name = "_UnitSystemStatus",
@@ -104,7 +115,8 @@ internal static class ConvertibleClassCreator
 
         return 
         [
-            .. converterFields, 
+            .. converterFields,
+            .. typeCasters,
             unitSystemStatusField, 
             .. unitInfoFields
         ];
@@ -151,20 +163,44 @@ internal static class ConvertibleClassCreator
 
     private static string GetClassFieldCollectionText(this ConvertibleClassInfo classInfo, string methodName = null) =>
         classInfo.Properties
-            .Where(x => x.IsCollection || x.IsProperty)
+            .Where(x => x.IsCollection)
             .Select(x => $"{x.PropertyName}.To{methodName ?? "Original"}();")
             .Join("\n");
 
     private static string GetRecordFieldCollectionText(this ConvertibleClassInfo classInfo, string methodName = null) =>
         classInfo.Properties
-            .Where(x => x.IsCollection || x.IsProperty)
+            .Where(x => x.IsCollection)
             .Select(x => $"{x.PropertyName} = {x.PropertyName}.To{methodName ?? "Original"}(),")
             .Join("\n");
+
+    private static string GetFieldPropertyText(this ConvertibleClassInfo classInfo, string methodName = null) =>
+        classInfo.IsRecord ?
+            classInfo.GetRecordFieldPropertyText(methodName) :
+            classInfo.GetClassFieldPropertyText(methodName);
+
+    private static string GetClassFieldPropertyText(this ConvertibleClassInfo classInfo, string methodName = null) =>
+        classInfo.Properties
+            .Where(x => x.IsProperty)
+            .Select(x => $"{GetPropertyNameWithCaster(x)}.To{methodName ?? "Original"}();")
+            .Join("\n");
+
+    private static string GetRecordFieldPropertyText(this ConvertibleClassInfo classInfo, string methodName = null) =>
+        classInfo.Properties
+            .Where(x => x.IsProperty)
+            .Select(x => $"{x.PropertyName} = {GetPropertyNameWithCaster(x)}.To{methodName ?? "Original"}(),")
+            .Join("\n");
+
+    private static string GetPropertyNameWithCaster(this PropertyInfo propertyInfo) =>
+        propertyInfo.HasTypeCaster
+            ? $"_{propertyInfo.TypeCasterName}.Cast({propertyInfo.PropertyName})"
+            : propertyInfo.PropertyName;
+
 
     private static string GetBodyText(this ConvertibleClassInfo classInfo, 
         string fieldValueText,
         string fieldUnitsText,
         string fieldValueCollectionText,
+        string fieldPropertyText,
         string UniSystem)
     {
         if (classInfo.IsRecord)
@@ -175,6 +211,7 @@ return this with
     {fieldValueText}
     {fieldUnitsText}
     {fieldValueCollectionText}
+    {fieldPropertyText}
     _UnitSystemStatus = UnitSystemStatus.{UniSystem}
 }};";
         }
@@ -184,6 +221,7 @@ return this with
 {fieldValueText}
 {fieldUnitsText}
 {fieldValueCollectionText}
+{fieldPropertyText}
 _UnitSystemStatus = UnitSystemStatus.{UniSystem};
 return this;";
         }
@@ -195,12 +233,13 @@ return this;";
         var fieldValueText = classInfo.GetFieldValueText("Metric");
         var fieldUnitsText = classInfo.GetFieldUnitsText("Metric");
         var fieldValueCollectionText = classInfo.GetFieldCollectionText("Metric");
+        var fieldPropertyText = classInfo.GetFieldPropertyText("Metric");
 
         return new ClassMethodWriter
         {
             Name = "ToMetric",
             ReturnType = classInfo.FullName,
-            Body = classInfo.GetBodyText(fieldValueText, fieldUnitsText, fieldValueCollectionText, "Metric")
+            Body = classInfo.GetBodyText(fieldValueText, fieldUnitsText, fieldValueCollectionText, fieldPropertyText, "Metric")
         };
     }
 
@@ -209,12 +248,13 @@ return this;";
         var fieldValueText = classInfo.GetFieldValueText("Imperial");
         var fieldUnitsText = classInfo.GetFieldUnitsText("Imperial");
         var fieldValueCollectionText = classInfo.GetFieldCollectionText("Imperial");
+        var fieldPropertyText = classInfo.GetFieldPropertyText("Imperial");
 
         return new ClassMethodWriter
         {
             Name = "ToImperial",
             ReturnType = classInfo.FullName,
-            Body = classInfo.GetBodyText(fieldValueText, fieldUnitsText, fieldValueCollectionText, "Imperial")
+            Body = classInfo.GetBodyText(fieldValueText, fieldUnitsText, fieldValueCollectionText, fieldPropertyText, "Imperial")
         };
     }
 
@@ -223,12 +263,13 @@ return this;";
         var fieldValueText = classInfo.GetFieldValueText();
         var fieldUnitsText = classInfo.GetFieldUnitsText();
         var fieldValueCollectionText = classInfo.GetFieldCollectionText();
+        var fieldPropertyText = classInfo.GetFieldPropertyText();
 
         return new ClassMethodWriter
         {
             Name = "ToOriginal",
             ReturnType = classInfo.FullName,
-            Body = classInfo.GetBodyText(fieldValueText, fieldUnitsText, fieldValueCollectionText, "Original")
+            Body = classInfo.GetBodyText(fieldValueText, fieldUnitsText, fieldValueCollectionText, fieldPropertyText, "Original")
         };
     }
 

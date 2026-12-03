@@ -30,7 +30,7 @@ public class ConversionRegistry
         [typeof(DegreeToRadianConversion)] = new DegreeToRadianConversion(),
     };
 
-    public static void RegisterConversion<T>(IConversion conversion) where T : IConversion
+    public static void RegisterConversion<T>(T conversion) where T : IConversion
     {
         _conversions.Add(typeof(T), conversion);
     }

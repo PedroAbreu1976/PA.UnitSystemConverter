@@ -1,4 +1,8 @@
-﻿namespace PA.UnitSystemConverter;
+﻿using Microsoft.CodeAnalysis.CSharp.Syntax;
+using PA.UnitSystemConverter.Core;
+using System.Globalization;
+
+namespace PA.UnitSystemConverter;
 
 internal static class TypeNameConstants
 {
@@ -16,4 +20,5 @@ internal static class TypeNameConstants
     internal const string UnitSystemStatus = $"{CoreNamespace}.UnitSystemStatus";
     internal const string UnitInfo = $"{CoreNamespace}.UnitInfo";
     internal const string UnitSystem = $"{CoreNamespace}.UnitSystem";
+    internal const string TypeCasterAttribute = $"{CoreNamespace}.TypeCasterAttribute";
 }
