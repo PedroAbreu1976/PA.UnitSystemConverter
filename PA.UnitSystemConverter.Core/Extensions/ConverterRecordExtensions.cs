@@ -7,19 +7,19 @@ namespace PA.UnitSystemConverter.Core.Extensions;
 
 public static class ConverterRecordExtensions
 {
-    public static IEnumerable<T>? ToOriginal<T>(this IEnumerable<T> items) where T : IConvertibleRecord<T>
+    public static IEnumerable<T> ToOriginal<T>(this IEnumerable<T> items) where T : class, IConvertibleRecord<T>
     {
-        return items?.Select(item => item.ToOriginal());
+        return items?.Select(item => item?.ToOriginal()) ?? [];
     }
 
-    public static IEnumerable<T>? ToMetric<T>(this IEnumerable<T> items) where T : IConvertibleRecord<T>
+    public static IEnumerable<T> ToMetric<T>(this IEnumerable<T> items) where T : class, IConvertibleRecord<T>
     {
-        return items?.Select(item => item.ToMetric());
+        return items?.Select(item => item?.ToMetric()) ?? [];
     }
 
-    public static IEnumerable<T>? ToImperial<T>(this IEnumerable<T> items) where T : IConvertibleRecord<T>
+    public static IEnumerable<T> ToImperial<T>(this IEnumerable<T> items) where T : class, IConvertibleRecord<T>
     {
-        return items?.Select(item => item.ToImperial());
+        return items?.Select(item => item?.ToImperial()) ?? [];
     }
 
     public static T[]? ToMetric<T>(this T[]? items) where T : IConvertibleRecord<T>

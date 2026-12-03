@@ -68,5 +68,4 @@ public class ConvertiblePropertyAttribute : Attribute
 public class TypeCasterAttribute<TCaster> : Attribute
     where TCaster : ITypeCaster, new()
 {
-    public TCaster Caster { get; } = new();
 }

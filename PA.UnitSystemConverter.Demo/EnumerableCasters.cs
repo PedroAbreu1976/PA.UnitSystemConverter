@@ -1,116 +1,124 @@
 ﻿using PA.UnitSystemConverter.Core;
+using PA.UnitSystemConverter.Core.Extensions;
+using PA.UnitSystemConverter.Demo.Model;
 using System.Collections;
 using System.Collections.Immutable;
-using System.Text;
 
 namespace PA.UnitSystemConverter.Test;
 
-public static class EnumerableCasterRegistry
+public static class CollectionCasterTest
 {
-    private static readonly Dictionary<Type, ICollectionCaster> _casters = new()
+    public static void TestCollectionCaster()
     {
-        [typeof(List<>)] = new ListCaster(),
-        [typeof(System.Array)] = new ArrayCaster(),
-        [typeof(IEnumerable<>)] = new EnumerableConverter()
+        ModelRecordToIModelTypeCaster modelCaster = new ();
+        ArrayCaster<IModel> caster = new ();
+        IModel?[]? modelArray =
+            [
+                new ModelRecord(
+                    Distance: 10.0,
+                    Temperature: 25.0f,
+                    Distances: [1.0, 2.0, null ])
+            ];
+        Console.WriteLine(modelArray[0]);
 
-    };
+        IModel b = modelArray[0]!;
+        var a = b.Cast(modelCaster);
 
-    public static void Register(ICollectionCaster caster)
-    {
-        _casters[caster.EnumerableType] = caster;
-    }
+        modelArray = modelArray
+            .Cast(modelCaster)
+            .ToImperial()
+            .CastBack(modelCaster)
+            .CastCollection(caster);
 
-    public static ICollectionCaster? GetCaster<T>()
-        where T : IEnumerable
-    {
-        return GetCaster(GetType<T>());
-    }
+        Console.WriteLine(modelArray?[0]);
 
-    public static ICollectionCaster? GetCaster(Type enumerableType)
-    {
-        if (_casters.TryGetValue(enumerableType, out var caster))
-        {
-            return caster;
-        }
-        throw new InvalidOperationException($"No {typeof(ICollectionCaster).Name} registered for type {enumerableType.Name}");
-    }
-
-    public static TCollection Cast<TCollection, TItem>(IEnumerable<TItem?> items)
-        where TCollection : IEnumerable<TItem?>
-        where TItem : class
-    {
-        var caster = GetCaster(GetType<TCollection>());
-        if (caster == null)
-        {
-            throw new InvalidOperationException($"No caster registered for type {typeof(TCollection).Name}");
-        }
-        var result = caster.Cast(items);
-        return (TCollection)result;
-    }
-
-
-    private static Type GetType<T>()
-    {
-        var type = typeof(T);
-        return type.IsGenericType ? type.GetGenericTypeDefinition() : typeof(System.Array);
     }
 }
 
-public static class EnumerableCasterTest
+#region This needs to be moved to the core library
+
+public static class CollectionCasterExtensions
 {
-    public static string Run()
-    {
-        StringBuilder sb = new StringBuilder();
+    public static TCollection CastCollection<TCollection, TItem>(
+        this IEnumerable<TItem?> items,
+        ICollectionCaster<TCollection, TItem> caster)
+        where TCollection : IEnumerable<TItem?>
+        where TItem : class
+        => caster.Cast(items);
+}
 
-        var listCaster = EnumerableCasterRegistry.GetCaster<List<string>>();
-        sb.AppendLine($"Retrieved caster for List<>: {listCaster?.GetType().Name}");
-
-        IEnumerable<string> numbers = ["a", "b", "c"];
-
-        List<string> listItems = EnumerableCasterRegistry.Cast<List<string>, string>(numbers);
-        List<string> listItems2 = listCaster?.Cast(numbers) as List<string>;
-        sb.AppendLine($"List items: {string.Join(", ", listItems2)}");
-
-        var arrayCaster = EnumerableCasterRegistry.GetCaster<string[]>();
-        sb.AppendLine($"Retrieved caster for Array: {arrayCaster?.GetType().Name}");
-
-        var arrayItems = EnumerableCasterRegistry.Cast<string[], string>(numbers);
-        var arrayItems2 = arrayCaster?.Cast(numbers) as string[];
-        sb.AppendLine($"Array items: {string.Join(", ", arrayItems2)}");
-
-
-        return sb.ToString();
-    }
+public class EnumerableTypeCasterAttribute<TCollectionCaster>: Attribute
+    where TCollectionCaster : ICollectionCaster, new()
+{
 }
 
 public interface ICollectionCaster
 {
     Type EnumerableType { get; }
 
-    IEnumerable<TItem?> Cast<TItem>(IEnumerable<TItem?> items)
-        where TItem : class;
+    IEnumerable Cast(IEnumerable items);
 }
 
-public class EnumerableConverter : ICollectionCaster
+public interface ICollectionCaster<TCollection, TItem> : ICollectionCaster
+    where TCollection : IEnumerable<TItem?>
+    where TItem : class
+{
+    TCollection Cast(IEnumerable<TItem?> items);
+
+    IEnumerable ICollectionCaster.Cast(IEnumerable items) =>
+        Cast(items?.Cast<TItem?>() ?? []);
+
+}
+
+public class EnumerableCaster<TItem> : ICollectionCaster<IEnumerable<TItem?>, TItem>
+    where TItem : class
 {
     public Type EnumerableType { get; } = typeof(IEnumerable<>);
 
-    IEnumerable<TItem?> ICollectionCaster.Cast<TItem>(IEnumerable<TItem?> items) where TItem : class
-        => items ?? [];
+    public IEnumerable<TItem?> Cast(IEnumerable<TItem?> items)
+     => items ?? [];
 }
 
-public class ListCaster : ICollectionCaster
+public class ListCaster<TItem> : ICollectionCaster<List<TItem?>, TItem>
+    where TItem : class
 {
     public Type EnumerableType { get; } = typeof(List<>);
 
-    IEnumerable<TItem?> ICollectionCaster.Cast<TItem>(IEnumerable<TItem?> items) where TItem : class
-        => items as List<TItem?> ?? items?.ToList() ?? new List<TItem?>();
+    public List<TItem?> Cast(IEnumerable<TItem?> items)
+        => items as List<TItem?> ?? items?.ToList() ?? [];
 }
 
-public class ArrayCaster : ICollectionCaster
+public class ArrayCaster<TItem> : ICollectionCaster<TItem?[] , TItem>
+    where TItem : class
 {
     public Type EnumerableType { get; } = typeof(System.Array);
 
-    IEnumerable<TItem?> ICollectionCaster.Cast<TItem>(IEnumerable<TItem?> items) where TItem : class
+    public TItem?[] Cast(IEnumerable<TItem?> items)
         => items as TItem?[] ?? items?.ToArray() ?? [];
 }
+
+#endregion
+
+#region This can't go to the core library because it depends on System.Collections.Immutable (not available to .net standard)
+// Maybe an extra libary can be created for this purpose, but it would be a bit overkill for now.
+// PA.UnitSystemConverter.Core.NetCore8
+// Not sure it can be done, because I would have to create the extension method when generating CollectionCasterExtensions
+// I would have to find a way for the generator to find this classes
+
+public class ImmutableArrayCaster<TItem> : ICollectionCaster<ImmutableArray<TItem?>, TItem>
+    where TItem : class
+{
+    public Type EnumerableType { get; } = typeof(ImmutableArray<>);
+    public ImmutableArray<TItem?> Cast(IEnumerable<TItem?> items)
+        => items as ImmutableArray<TItem?>? ?? items?.ToImmutableArray() ?? [];
+}
+
+public class ImmutableListCaster<TItem> : ICollectionCaster<ImmutableList<TItem?>, TItem>
+    where TItem : class
+{
+    public Type EnumerableType { get; } = typeof(ImmutableList<>);
+    public ImmutableList<TItem?> Cast(IEnumerable<TItem?> items)
+        => items as ImmutableList<TItem?> ?? items?.ToImmutableList() ?? [];
+}
+
+#endregion
