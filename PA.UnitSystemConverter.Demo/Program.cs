@@ -4,10 +4,10 @@ using PA.UnitSystemConverter.Test;
 
 ConversionRegistry.RegisterConversion(new DummyConversion());
 
-CollectionCasterTest.TestCollectionCaster();
+//CollectionCasterTest.TestCollectionCaster();
 
-//LogClass();
-//LogRecord();
+LogClass();
+LogRecord();
 
 void LogRecord()
 {

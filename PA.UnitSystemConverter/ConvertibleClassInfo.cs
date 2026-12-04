@@ -74,20 +74,27 @@ internal class PropertyInfo
         var valueAttribute = attributes
             .FirstOrDefault(x => x.FullName.StartsWith($"{TypeNameConstants.ConvertibleValueAttribute}<"));
         var collectionAttribute = attributes
-            .FirstOrDefault(x => x.FullName == TypeNameConstants.ConvertibleCollectionAttribute);
+            .FirstOrDefault(x => x.
+                FullName == TypeNameConstants.ConvertibleCollectionAttribute ||
+                x.FullName.StartsWith($"{TypeNameConstants.ConvertibleCollectionAttribute}<"));
         var propertyAttribute = attributes
-            .FirstOrDefault(x => x.FullName == TypeNameConstants.ConvertiblePropertyAttribute);
-        var typeCasterAttribute = attributes
-            .FirstOrDefault(x => x.FullName.StartsWith($"{TypeNameConstants.TypeCasterAttribute}<"));
+            .FirstOrDefault(x => 
+                x.FullName == TypeNameConstants.ConvertiblePropertyAttribute ||
+                x.FullName.StartsWith($"{TypeNameConstants.ConvertiblePropertyAttribute}<"));
+        var typeCaster = propertyAttribute?.Generics
+            .FirstOrDefault();
+        //var typeCasterAttribute = attributes
+        //    .FirstOrDefault(x => x.FullName.StartsWith($"{TypeNameConstants.TypeCasterAttribute}<"));
 
         IsValueCollection = valueCollectionAttribute != null;
         IsValue = valueAttribute != null;
         IsCollection = collectionAttribute != null;
         IsProperty = propertyAttribute != null;
         IsConvertible = IsValueCollection || IsValue || IsCollection || IsProperty;
-        HasTypeCaster = typeCasterAttribute != null;
-        TypeCasterFullName = typeCasterAttribute?.Generics.First().FullName;
-        TypeCasterName = typeCasterAttribute?.Generics.First().Name;
+        
+        TypeCasterFullName = typeCaster?.FullName;
+        TypeCasterName = typeCaster?.Name;
+        HasTypeCaster = !string.IsNullOrWhiteSpace(TypeCasterName);
 
         if (IsValue || IsValueCollection)
         {

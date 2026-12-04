@@ -8,8 +8,8 @@ public partial class ModelCollectionClass
     [ConvertibleCollection]
     public IEnumerable<ModelClass> Tests { get; set; }
 
+    //[ConvertibleProperty<ModelClassToIModelTypeCaster>]
     [ConvertibleProperty]
-    [TypeCaster<ModelClassToIModelTypeCaster>]
-    public IModel MyModel { get; set; }
+    public ModelClass MyModel { get; set; }
     public string Type => "Class";
 }
