@@ -11,7 +11,10 @@ public static class CasterExtensions
         ITypeCaster<TSource?, TTarget?> caster)
         where TTarget : IConvertible<TTarget>
     {
-        ArgumentNullException.ThrowIfNull(caster, nameof(caster));
+        if(caster is null)
+        {
+            throw new ArgumentNullException(nameof(caster));
+        }
         return items?.Select(item => item is null ? default : caster.Cast(item)) ?? [];
     }
 
@@ -20,7 +23,10 @@ public static class CasterExtensions
         ITypeCaster<TSource?, TTarget?> caster)
         where TTarget : IConvertible<TTarget>
     {
-        ArgumentNullException.ThrowIfNull(caster, nameof(caster));
+        if(caster is null)
+        {
+            throw new ArgumentNullException(nameof(caster));
+        }
         return items?.Select(item => item is null ? default : caster.CastBack(item)) ?? [];
     }
 
@@ -29,7 +35,10 @@ public static class CasterExtensions
         ITypeCaster<TSource, TTarget?> caster)
         where TTarget : IConvertible<TTarget>
     {
-        ArgumentNullException.ThrowIfNull(caster, nameof(caster));
+        if(caster is null)
+        {
+            throw new ArgumentNullException(nameof(caster));
+        }
         return item is null ? default : caster.Cast(item);
     }
 
@@ -38,7 +47,10 @@ public static class CasterExtensions
        ITypeCaster<TSource, TTarget> caster)
        where TTarget : IConvertible<TTarget>
     {
-        ArgumentNullException.ThrowIfNull(caster, nameof(caster));
+        if(caster is null)
+        {
+            throw new ArgumentNullException(nameof(caster));
+        }
         return item is null ? default : caster.CastBack(item);
     }
 }
