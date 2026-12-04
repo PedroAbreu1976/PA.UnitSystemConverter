@@ -34,7 +34,9 @@ public partial class Room : IRoom
 [Convertible]
 public partial class House
 {
-    [ConvertibleCollection<EnumerableCaster<IRoom>, RoomCaster>]
+    [ConvertibleCollection]
+    [CollectionTypeCaster<EnumerableCaster<IRoom>>]
+    [TypeCaster<RoomCaster>]
     public IEnumerable<IRoom> Rooms { get; set; }
 
     [ConvertibleValueCollection<SquareMeterToSquareFootConversion>]

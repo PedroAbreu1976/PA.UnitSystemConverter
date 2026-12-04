@@ -7,8 +7,12 @@ namespace PA.UnitSystemConverter.Demo.Model;
 
 [Convertible]
 public partial record ModelCollectionRecord(
-    [ConvertibleCollection<ImmutableListCaster<IModel>, ModelRecordToIModelTypeCaster>] ImmutableList<IModel> Tests,
-    [ConvertibleProperty] ModelRecord MyModel, 
+    [ConvertibleCollection]
+    [CollectionTypeCaster<ImmutableListCaster<IModel>>]
+    [TypeCaster<ModelRecordToIModelTypeCaster>]
+    ImmutableList<IModel> Tests,
+    [ConvertibleProperty] 
+    ModelRecord MyModel, 
     string Type = "Record")
 {
     private void Test()

@@ -3,7 +3,7 @@ using PA.UnitSystemConverter.Models;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace PA.UnitSystemConverter;
+namespace PA.UnitSystemConverter.Creators;
 
 internal class ConvertibleClassInfo
 {
@@ -34,17 +34,17 @@ internal class ConvertibleClassInfo
 
         Converters = Properties
             .Where(x => x.HasConverter)
-            .Select(x => (x.ConversionTypeFullName, x.ConversionTypeName))
+            .Select(x => (x.ConversionTypeInfo.TypeFullName, x.ConversionTypeInfo.FieldName))
             .Distinct();
 
         TypeCasters = Properties
             .Where(x => x.HasTypeCaster)
-            .Select(x => (x.TypeCasterFullName, x.TypeCasterName))
+            .Select(x => (x.TypeCasterInfo.TypeFullName, x.TypeCasterInfo.FieldName))
             .Distinct();
 
         CollectionTypeCasters = Properties
             .Where(x => x.HasCollectionCaster)
-            .Select(x => (x.CollectionCasterFullName, x.CollectionCasterName))
+            .Select(x => (x.CollectionCasterInfo.TypeFullName, x.CollectionCasterInfo.FieldName))
             .Distinct();
     }
 
@@ -53,9 +53,9 @@ internal class ConvertibleClassInfo
     public bool IsRecord { get; }
     public string DefaultUnitSystem { get; }
     public IEnumerable<PropertyInfo> Properties { get; }
-    public IEnumerable<(string FullName, string Name)> Converters { get; }
-    public IEnumerable<(string FullName, string Name)> TypeCasters { get; }
-    public IEnumerable<(string FullName, string Name)> CollectionTypeCasters { get; }
+    public IEnumerable<(string TypeFullName, string FieldName)> Converters { get; }
+    public IEnumerable<(string TypeFullName, string FieldName)> TypeCasters { get; }
+    public IEnumerable<(string TypeFullName, string FieldName)> CollectionTypeCasters { get; }
 }
 
 internal class PropertyInfo
@@ -83,23 +83,20 @@ internal class PropertyInfo
             .FirstOrDefault(x => x.
                 FullName == TypeNameConstants.ConvertibleCollectionAttribute ||
                 x.FullName.StartsWith($"{TypeNameConstants.ConvertibleCollectionAttribute}<"));
+        var typeCasterAttribute = attributes
+            .FirstOrDefault(x => x.FullName.StartsWith($"{TypeNameConstants.TypeCasterAttribute}<"));
+        var collectionCasterAttribute = attributes
+            .FirstOrDefault(x => x.FullName.StartsWith($"{TypeNameConstants.CollectionTypeCasterAttribute}<"));
 
-        var collectionAttributeGenerics = collectionAttribute?.Generics?.ToArray() ?? [];
-        var collectionAttributeCollectionTypeCaster = collectionAttributeGenerics.Length >0
-            ? collectionAttributeGenerics[0]
-            : null;
-        var collectionAttributeTypeCaster = collectionAttributeGenerics.Length >1
-            ? collectionAttributeGenerics[1]
-            : null;
+        var collectionTypeCaster = collectionCasterAttribute?.Generics?.FirstOrDefault();
+
 
         var propertyAttribute = attributes
             .FirstOrDefault(x => 
                 x.FullName == TypeNameConstants.ConvertiblePropertyAttribute ||
                 x.FullName.StartsWith($"{TypeNameConstants.ConvertiblePropertyAttribute}<"));
-        var propertyAttributeTypeCaster = propertyAttribute?.Generics
-            .FirstOrDefault();
 
-        var typeCaster = propertyAttributeTypeCaster ?? collectionAttributeTypeCaster;
+        var typeCaster = typeCasterAttribute?.Generics.FirstOrDefault();
 
 
 
@@ -109,13 +106,16 @@ internal class PropertyInfo
         IsProperty = propertyAttribute != null;
         IsConvertible = IsValueCollection || IsValue || IsCollection || IsProperty;
         
-        TypeCasterFullName = typeCaster?.FullName;
-        TypeCasterName = typeCaster?.Name;
-        HasTypeCaster = !string.IsNullOrWhiteSpace(TypeCasterName);
+        HasTypeCaster = typeCaster != null;
+        TypeCasterInfo = HasTypeCaster 
+            ? new FieldInfo(typeCaster.FullName, typeCaster.Name) 
+            : null;
 
-        CollectionCasterFullName = collectionAttributeCollectionTypeCaster?.FullName;
-        CollectionCasterName = collectionAttributeCollectionTypeCaster?.Name;
-        HasCollectionCaster = !string.IsNullOrWhiteSpace(CollectionCasterName);
+        HasCollectionCaster = collectionTypeCaster != null;
+        CollectionCasterInfo = HasCollectionCaster 
+            ? new FieldInfo(collectionTypeCaster.FullName, collectionTypeCaster.Name) 
+            : null;
+        
 
         if (IsValue || IsValueCollection)
         {
@@ -125,8 +125,7 @@ internal class PropertyInfo
             var argument = IsValue
                 ?valueAttribute.Arguments.FirstOrDefault()
                 :valueCollectionAttribute.Arguments.FirstOrDefault();
-            ConversionTypeFullName = generic.FullName;
-            ConversionTypeName = generic.Name;
+            ConversionTypeInfo = new FieldInfo(generic.FullName, generic.Name);
             HasUnitSystemArgument = argument != null;
             DefaultUnitSystem = argument?.Value.ToString() ?? defaultUnitSystem;
             DefaultUnitSystemName = DefaultUnitSystem == "1" ? "Imperial" : "Metric";
@@ -143,22 +142,36 @@ internal class PropertyInfo
     public bool HasConverter { get; }
 
     public bool HasTypeCaster { get; }
-    public string TypeCasterFullName { get; }
-    public string TypeCasterName { get; }
+    public FieldInfo TypeCasterInfo { get; }
 
     public bool HasCollectionCaster { get; }
-    public string CollectionCasterFullName { get; }
-    public string CollectionCasterName { get; }
+    public FieldInfo CollectionCasterInfo { get; }
+    //public string CollectionCasterFullName { get; }
+    //public string CollectionCasterName { get; }
 
-    public string ConversionTypeFullName { get;  }
-    public string ConversionTypeName { get; }
+    public FieldInfo ConversionTypeInfo { get; }
+    //public string ConversionTypeFullName { get;  }
+    //public string ConversionTypeName { get; }
  
     public string DefaultUnitSystem { get;  }
     public string PropertyName { get;  }
     public string PropertyType { get;  }
     public bool IsConvertible { get; }
     public string DefaultUnitSystemName { get; }
+
+    public class FieldInfo
+    {
+        public FieldInfo(string typeFullName, string typeName)
+        {
+            TypeFullName = typeFullName;
+            FieldName = $"_{typeName.Replace("<", "_").Replace(">", "")}";
+        }
+        public bool HasCaster { get; }
+        public string TypeFullName { get; }
+        public string FieldName { get; }
+    }
 }
+
 
 
 

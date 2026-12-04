@@ -59,19 +59,11 @@ public class ConvertibleCollectionAttribute : Attribute
 {
 }
 
-[AttributeUsage(AttributeTargets.Property | AttributeTargets.Field | AttributeTargets.Parameter, Inherited = false, AllowMultiple = false)]
-public class ConvertibleCollectionAttribute<TCollectionCaster> : ConvertibleCollectionAttribute
-    where TCollectionCaster : ICollectionCaster, new()
-{
-}
-
-[AttributeUsage(AttributeTargets.Property | AttributeTargets.Field | AttributeTargets.Parameter, Inherited = false, AllowMultiple = false)]
-public class ConvertibleCollectionAttribute<TCollectionCaster, TCaster> : ConvertibleCollectionAttribute
-    where TCollectionCaster : ICollectionCaster, new()
-    where TCaster : ITypeCaster, new()
-{
-}
-
+//[AttributeUsage(AttributeTargets.Property | AttributeTargets.Field | AttributeTargets.Parameter, Inherited = false, AllowMultiple = false)]
+//public class ConvertibleCollectionAttribute<TCollectionCaster> : ConvertibleCollectionAttribute
+//    where TCollectionCaster : ICollectionCaster, new()
+//{
+//}
 
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field | AttributeTargets.Parameter, Inherited = false, AllowMultiple = false)]
 public class ConvertiblePropertyAttribute : Attribute
@@ -79,7 +71,12 @@ public class ConvertiblePropertyAttribute : Attribute
 }
 
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field | AttributeTargets.Parameter, Inherited = false, AllowMultiple = false)]
-public class ConvertiblePropertyAttribute<TCaster> : ConvertiblePropertyAttribute
+public class TypeCasterAttribute<TCaster> : Attribute
     where TCaster : ITypeCaster, new()
+{
+}
+
+public class CollectionTypeCasterAttribute<TCollectionCaster> : Attribute
+    where TCollectionCaster : ICollectionCaster, new()
 {
 }
