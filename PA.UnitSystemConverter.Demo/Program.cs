@@ -1,82 +1,74 @@
 ﻿using PA.UnitSystemConverter.Core;
 using PA.UnitSystemConverter.Demo.Model;
-using PA.UnitSystemConverter.Test;
+using PA.UnitSystemConverter.Demo.Model.Classes;
 
 ConversionRegistry.RegisterConversion(new DummyConversion());
 
-CollectionCasterTest.TestCollectionCaster();
-
-LogClass();
-LogRecord();
-
-void LogRecord()
+var houseCount = GetHouseCountFromUser();
+while (houseCount != 0)
 {
-    var modelCollectionRecord = new ModelCollectionRecord(
-        Tests:
-        [
-            new ModelRecord(
-            Distance: 10.0,
-            Temperature: 25.0f,
-            Distances: new List<double?> { 1.0, 2.0, null }
-        ),
-        ],
-        MyModel: new ModelRecord(
-            Distance: 5.0,
-            Temperature: 20.0f,
-            Distances: new List<double?> { 0.5, 1.0, null }
-        )
-    );
-    Console.WriteLine("==============================================");
+    var conversionOption = GetConversionOptionFromUser();
 
-    Console.WriteLine($"Type: {modelCollectionRecord.Type}");
-    Console.WriteLine("----------------------------------------------");
-    LogModel(modelCollectionRecord.Tests.First(), UnitSystemStatus.Original);
-    modelCollectionRecord = modelCollectionRecord.ToImperial();
-    LogModel(modelCollectionRecord.Tests.First(), UnitSystemStatus.Imperial);
-    modelCollectionRecord = modelCollectionRecord.ToMetric();
-    LogModel(modelCollectionRecord.Tests.First(), UnitSystemStatus.Metric);
-    modelCollectionRecord = modelCollectionRecord.ToOriginal();
-    LogModel(modelCollectionRecord.Tests.First(), UnitSystemStatus.Original);
-}
-
-void LogClass()
-{
-    var modelCollectionClass = new ModelCollectionClass
+    string text = GetRecordClassOptionFromUser() switch
     {
-        Tests =
-        [
-            new ModelClass
-        {
-            Distance = 10.0,
-            Temperature = 25.0f,
-            Distances = new List<double?> { 1.0, 2.0, null }
-        }
-        ],
-        MyModel = new ModelClass
-        {
-            Distance = 5.0,
-            Temperature = 20.0f,
-            Distances = new List<double?> { 0.5, 1.0, null }
-        }
+        RecordClassOption.Record => PA.UnitSystemConverter.Demo.Model.Records.Demo.Run(houseCount, conversionOption),
+        RecordClassOption.Class => PA.UnitSystemConverter.Demo.Model.Classes.Demo.Run(houseCount, conversionOption),
+        _ => throw new ArgumentOutOfRangeException()
     };
-    Console.WriteLine("==============================================");
-    Console.WriteLine($"Type: {modelCollectionClass.Type}");
-    Console.WriteLine("----------------------------------------------");
-    LogModel(modelCollectionClass.Tests.First(), UnitSystemStatus.Original);
-    modelCollectionClass = modelCollectionClass.ToImperial();
-    LogModel(modelCollectionClass.Tests.First(), UnitSystemStatus.Imperial);
-    modelCollectionClass = modelCollectionClass.ToMetric();
-    LogModel(modelCollectionClass.Tests.First(), UnitSystemStatus.Metric);
-    modelCollectionClass = modelCollectionClass.ToOriginal();
-    LogModel(modelCollectionClass.Tests.First(), UnitSystemStatus.Original);
+    Console.WriteLine(text);
+    houseCount = GetHouseCountFromUser();
 }
 
-void LogModel(IModel model, UnitSystemStatus unitSystemStatus)
+
+int GetHouseCountFromUser()
 {
-    Console.WriteLine($"----- {unitSystemStatus} --------");
-    Console.WriteLine($"Distance: {model.Distance}");
-        Console.WriteLine($"Temperature: {model.Temperature}");
-        Console.WriteLine($"Distances: {string.Join(", ", model.Distances)}");
-    Console.WriteLine("-------------------------------");
+    Console.WriteLine("How many houses do you want to create?");
+    if (!int.TryParse(Console.ReadLine(), out int houseCount))
+    {
+        Console.WriteLine("Invalid input. Using default value of 1.");
+        houseCount = 1;
+    }
+    return houseCount;
 }
 
+ConversionOption GetConversionOptionFromUser()
+{
+    Console.WriteLine("Choose an option for unit system conversion:");
+    Console.WriteLine("1. Convert to Imperial than to Original");
+    Console.WriteLine("2. Convert to Metric than To Original");
+    Console.WriteLine("3. Convert to Imperial than to Metric");
+    Console.WriteLine("4. Convert to Metric than to Imperial");
+    if (!int.TryParse(Console.ReadLine(), out int conversionOption) || conversionOption < 1 || conversionOption > 4)
+    {
+        Console.WriteLine("Invalid input. Using default value of 1.");
+        conversionOption = 1;
+    }
+    return (ConversionOption)conversionOption;
+}
+
+RecordClassOption GetRecordClassOptionFromUser()
+{
+    Console.WriteLine("Choose an option for record or class:");
+    Console.WriteLine("1. Use Records");
+    Console.WriteLine("2. Use Classes");
+    if (!int.TryParse(Console.ReadLine(), out int recordClassOption) || recordClassOption < 1 || recordClassOption > 2)
+    {
+        Console.WriteLine("Invalid input. Using default value of 1.");
+        recordClassOption = 1;
+    }
+    return (RecordClassOption)recordClassOption;
+}
+
+enum ConversionOption
+{
+    ImperialToOriginal = 1,
+    MetricToOriginal = 2,
+    ImperialToMetric = 3,
+    MetricToImperial = 4
+}
+
+enum RecordClassOption
+{
+    Record = 1,
+    Class = 2
+}

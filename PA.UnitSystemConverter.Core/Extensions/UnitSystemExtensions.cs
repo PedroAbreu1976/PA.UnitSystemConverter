@@ -47,26 +47,26 @@ public static class UnitSystemExtensions
 
 
     public static IEnumerable<double?> ToMetric(this UnitSystem unitSystem, IEnumerable<double?> values, IConversion conversion) =>
-        unitSystem != UnitSystem.Metric ? values.Select(v => v.ToMetric(conversion)) : values;
+        unitSystem != UnitSystem.Metric ? values?.Select(v => v.ToMetric(conversion)) : values;
 
     public static IEnumerable<double> ToMetric(this UnitSystem unitSystem, IEnumerable<double> values, IConversion conversion) =>
-        unitSystem != UnitSystem.Metric ? values.Select(v => v.ToMetric(conversion)) : values;
+        unitSystem != UnitSystem.Metric ? values?.Select(v => v.ToMetric(conversion)) : values;
 
     public static IEnumerable<float?> ToMetric(this UnitSystem unitSystem, IEnumerable<float?> values, IConversion conversion) =>
-        unitSystem != UnitSystem.Metric ? values.Select(v => v.ToMetric(conversion)) : values;
+        unitSystem != UnitSystem.Metric ? values?.Select(v => v.ToMetric(conversion)) : values;
 
     public static IEnumerable<float> ToMetric(this UnitSystem unitSystem, IEnumerable<float> values, IConversion conversion) =>
-        unitSystem != UnitSystem.Metric ? values.Select(v => v.ToMetric(conversion)) : values;
+        unitSystem != UnitSystem.Metric ? values?.Select(v => v.ToMetric(conversion)) : values;
 
     public static IEnumerable<double?> ToImperial(this UnitSystem unitSystem, IEnumerable<double?> values, IConversion conversion) =>
-        unitSystem != UnitSystem.Imperial ? values.Select(v => v.ToImperial(conversion)) : values;
+        unitSystem != UnitSystem.Imperial ? values?.Select(v => v.ToImperial(conversion)) : values;
 
     public static IEnumerable<double> ToImperial(this UnitSystem unitSystem, IEnumerable<double> values, IConversion conversion) =>
-        unitSystem != UnitSystem.Imperial ? values.Select(v => v.ToImperial(conversion)) : values;
+        unitSystem != UnitSystem.Imperial ? values?.Select(v => v.ToImperial(conversion)) : values;
 
     public static IEnumerable<float?> ToImperial(this UnitSystem unitSystem, IEnumerable<float?> values, IConversion conversion) =>
-        unitSystem != UnitSystem.Imperial ? values.Select(v => v.ToImperial(conversion)) : values;
+        unitSystem != UnitSystem.Imperial ? values?.Select(v => v.ToImperial(conversion)) : values;
 
     public static IEnumerable<float> ToImperial(this UnitSystem unitSystem, IEnumerable<float> values, IConversion conversion) =>
-        unitSystem != UnitSystem.Imperial ? values.Select(v => v.ToImperial(conversion)) : values;
+        unitSystem != UnitSystem.Imperial ? values?.Select(v => v.ToImperial(conversion)) : values;
 }

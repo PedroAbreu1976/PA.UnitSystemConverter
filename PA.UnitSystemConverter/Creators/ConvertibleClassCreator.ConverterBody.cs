@@ -71,13 +71,13 @@ internal static partial class ConvertibleClassCreator
     private static string GetClassFieldPropertyText(this ConvertibleClassInfo classInfo, string methodName = null) =>
         classInfo.Properties
             .Where(x => x.IsProperty)
-            .Select(x => $"{GetPropertyNameWithCaster(x)}.To{methodName ?? "Original"}();")
+            .Select(x => $"{GetPropertyNameWithCaster(x)}?.To{methodName ?? "Original"}();")
             .Join("\n");
 
     private static string GetRecordFieldPropertyText(this ConvertibleClassInfo classInfo, string methodName = null) =>
         classInfo.Properties
             .Where(x => x.IsProperty)
-            .Select(x => $"{x.PropertyName} = {GetPropertyNameWithCaster(x)}.To{methodName ?? "Original"}(),")
+            .Select(x => $"{x.PropertyName} = {GetPropertyNameWithCaster(x)}?.To{methodName ?? "Original"}(),")
             .Join("\n");
 
     private static string GetPropertyNameWithCaster(this PropertyInfo propertyInfo) =>

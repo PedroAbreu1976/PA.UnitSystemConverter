@@ -28,6 +28,7 @@ public class ConversionRegistry
         [typeof(CelsiusToKelvinConversion)] = new CelsiusToKelvinConversion(),
         [typeof(FahrenheitToKelvinConversion)] = new FahrenheitToKelvinConversion(),
         [typeof(DegreeToRadianConversion)] = new DegreeToRadianConversion(),
+        [typeof(SquareMeterToSquareFootConversion)] = new SquareMeterToSquareFootConversion(),
     };
 
     public static void RegisterConversion<T>(T conversion) where T : IConversion
