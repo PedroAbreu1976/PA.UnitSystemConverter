@@ -176,7 +176,7 @@ internal static class ConvertibleClassCreator
     private static string GetClassFieldCollectionText(this ConvertibleClassInfo classInfo, string methodName = null) =>
         classInfo.Properties
             .Where(x => x.IsCollection)
-            .Select(x => $"{x.PropertyName}.To{methodName ?? "Original"}();")
+            .Select(x => $"{x.GetPropertyNameWithCast()}.To{methodName ?? "Original"}();")
             .Join("\n");
 
     private static string GetRecordFieldCollectionText(this ConvertibleClassInfo classInfo, string methodName = null) =>

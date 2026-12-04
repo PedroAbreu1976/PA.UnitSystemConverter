@@ -19,6 +19,7 @@ public class Conversion(
 }
 
 public sealed class MeterToFeetConversion() : Conversion(3.280839895013123, 0.0, "Meter", "Foot", "m", "ft");
+public sealed class SquareMeterToSquareFootConversion() : Conversion(10.763910416709722, 0.0, "Square Meter", "Square Foot", "m²", "ft²");
 
 public sealed class KilometerToMileConversion() : Conversion(1.0 / 1.609344, 0.0, "Kilometer", "Mile", "km", "mi");
 
