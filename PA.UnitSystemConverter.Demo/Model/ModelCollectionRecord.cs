@@ -7,13 +7,17 @@ namespace PA.UnitSystemConverter.Demo.Model;
 
 [Convertible]
 public partial record ModelCollectionRecord(
-    [ConvertibleCollection<ImmutableListCaster<ModelRecord>>] ImmutableList<ModelRecord> Tests,
-    [ConvertibleProperty<ModelRecordToIModelTypeCaster>] IModel MyModel, 
+    [ConvertibleCollection<ImmutableListCaster<IModel>, ModelRecordToIModelTypeCaster>] ImmutableList<IModel> Tests,
+    [ConvertibleProperty] ModelRecord MyModel, 
     string Type = "Record")
 {
     private void Test()
     {
-        var a = Tests.CastCollection(_ImmutableListCaster).ToMetric();
+        var a = Tests
+            .Cast(_ModelRecordToIModelTypeCaster)
+            .ToMetric()
+            .CastBack(_ModelRecordToIModelTypeCaster)
+            .CastCollection(_ImmutableListCaster);
     }
 }
 

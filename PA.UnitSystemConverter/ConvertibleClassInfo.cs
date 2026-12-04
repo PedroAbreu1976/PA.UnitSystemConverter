@@ -83,15 +83,25 @@ internal class PropertyInfo
             .FirstOrDefault(x => x.
                 FullName == TypeNameConstants.ConvertibleCollectionAttribute ||
                 x.FullName.StartsWith($"{TypeNameConstants.ConvertibleCollectionAttribute}<"));
-        var collectionTypeCaster = collectionAttribute?.Generics
-            .FirstOrDefault();
+
+        var collectionAttributeGenerics = collectionAttribute?.Generics?.ToArray() ?? [];
+        var collectionAttributeCollectionTypeCaster = collectionAttributeGenerics.Length >0
+            ? collectionAttributeGenerics[0]
+            : null;
+        var collectionAttributeTypeCaster = collectionAttributeGenerics.Length >1
+            ? collectionAttributeGenerics[1]
+            : null;
+
         var propertyAttribute = attributes
             .FirstOrDefault(x => 
                 x.FullName == TypeNameConstants.ConvertiblePropertyAttribute ||
                 x.FullName.StartsWith($"{TypeNameConstants.ConvertiblePropertyAttribute}<"));
-        var typeCaster = propertyAttribute?.Generics
+        var propertyAttributeTypeCaster = propertyAttribute?.Generics
             .FirstOrDefault();
-        
+
+        var typeCaster = propertyAttributeTypeCaster ?? collectionAttributeTypeCaster;
+
+
 
         IsValueCollection = valueCollectionAttribute != null;
         IsValue = valueAttribute != null;
@@ -103,8 +113,8 @@ internal class PropertyInfo
         TypeCasterName = typeCaster?.Name;
         HasTypeCaster = !string.IsNullOrWhiteSpace(TypeCasterName);
 
-        CollectionCasterFullName = collectionTypeCaster?.FullName;
-        CollectionCasterName = collectionTypeCaster?.Name;
+        CollectionCasterFullName = collectionAttributeCollectionTypeCaster?.FullName;
+        CollectionCasterName = collectionAttributeCollectionTypeCaster?.Name;
         HasCollectionCaster = !string.IsNullOrWhiteSpace(CollectionCasterName);
 
         if (IsValue || IsValueCollection)

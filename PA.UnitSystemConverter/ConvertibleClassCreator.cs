@@ -182,7 +182,7 @@ internal static class ConvertibleClassCreator
     private static string GetRecordFieldCollectionText(this ConvertibleClassInfo classInfo, string methodName = null) =>
         classInfo.Properties
             .Where(x => x.IsCollection)
-            .Select(x => $"{x.PropertyName} = {x.PropertyName}.To{methodName ?? "Original"}(){x.GetCollectionPropertyCaster()},")
+            .Select(x => $"{x.PropertyName} = {x.GetPropertyNameWithCast()}.To{methodName ?? "Original"}(){x.GetCastBack()}{x.GetCollectionPropertyCaster()},")
             .Join("\n");
 
     private static string GetCollectionPropertyCaster(this PropertyInfo propertyInfo)
@@ -213,6 +213,16 @@ internal static class ConvertibleClassCreator
         propertyInfo.HasTypeCaster
             ? $"_{propertyInfo.TypeCasterName}.Cast({propertyInfo.PropertyName})"
             : propertyInfo.PropertyName;
+
+    private static string GetPropertyNameWithCast(this PropertyInfo propertyInfo) =>
+    propertyInfo.HasTypeCaster
+        ? $"{propertyInfo.PropertyName}.Cast(_{propertyInfo.TypeCasterName})"
+        : propertyInfo.PropertyName;
+
+    private static string GetCastBack(this PropertyInfo propertyInfo) =>
+    propertyInfo.HasTypeCaster
+        ? $".CastBack(_{propertyInfo.TypeCasterName})"
+        : "";
 
 
     private static string GetBodyText(this ConvertibleClassInfo classInfo, 

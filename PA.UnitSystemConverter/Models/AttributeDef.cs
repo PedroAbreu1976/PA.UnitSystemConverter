@@ -21,7 +21,7 @@ internal class AttributeDef
             ?? Enumerable.Empty<AttributeArgumentDef>();
 
         Generics = attributeData.AttributeClass?.TypeArguments
-            .Select(x => (x.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), x.Name)) ?? [];
+            .Select(x => new TypeName(x.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), x.Name)) ?? [];
     } 
     
     public string Name { get; }   
@@ -29,5 +29,5 @@ internal class AttributeDef
     public string Namespace { get; }
 
     public IEnumerable<AttributeArgumentDef> Arguments { get; }
-    public IEnumerable<(string FullName, string Name)> Generics { get; }
+    public IEnumerable<TypeName> Generics { get; }
 }
