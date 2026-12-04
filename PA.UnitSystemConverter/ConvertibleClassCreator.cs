@@ -1,4 +1,5 @@
 ﻿using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using PA.UnitSystemConverter.Extensions;
 using PA.UnitSystemConverter.Models;
 using PA.UnitSystemConverter.Writers;
@@ -97,6 +98,16 @@ internal static class ConvertibleClassCreator
                 IsStatic = true
             });
 
+        var collectionTypeCasters = classInfo.CollectionTypeCasters
+            .Select(x => new FieldWriter
+            {
+                Name = $"_{x.Name}",
+                TypeName = x.FullName,
+                Value = $"new()",
+                IsReadonly = true,
+                IsStatic = true
+            });
+
         var unitSystemStatusField = new FieldWriter
         {
             Name = "_UnitSystemStatus",
@@ -117,6 +128,7 @@ internal static class ConvertibleClassCreator
         [
             .. converterFields,
             .. typeCasters,
+            .. collectionTypeCasters,
             unitSystemStatusField, 
             .. unitInfoFields
         ];
@@ -170,8 +182,15 @@ internal static class ConvertibleClassCreator
     private static string GetRecordFieldCollectionText(this ConvertibleClassInfo classInfo, string methodName = null) =>
         classInfo.Properties
             .Where(x => x.IsCollection)
-            .Select(x => $"{x.PropertyName} = {x.PropertyName}.To{methodName ?? "Original"}(),")
+            .Select(x => $"{x.PropertyName} = {x.PropertyName}.To{methodName ?? "Original"}(){x.GetCollectionPropertyCaster()},")
             .Join("\n");
+
+    private static string GetCollectionPropertyCaster(this PropertyInfo propertyInfo)
+    {
+        return propertyInfo.HasCollectionCaster
+            ? $".CastCollection(_{propertyInfo.CollectionCasterName})"
+            : "";
+    }
 
     private static string GetFieldPropertyText(this ConvertibleClassInfo classInfo, string methodName = null) =>
         classInfo.IsRecord ?

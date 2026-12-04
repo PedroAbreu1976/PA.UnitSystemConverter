@@ -41,6 +41,11 @@ internal class ConvertibleClassInfo
             .Where(x => x.HasTypeCaster)
             .Select(x => (x.TypeCasterFullName, x.TypeCasterName))
             .Distinct();
+
+        CollectionTypeCasters = Properties
+            .Where(x => x.HasCollectionCaster)
+            .Select(x => (x.CollectionCasterFullName, x.CollectionCasterName))
+            .Distinct();
     }
 
     public string Name { get; }
@@ -50,6 +55,7 @@ internal class ConvertibleClassInfo
     public IEnumerable<PropertyInfo> Properties { get; }
     public IEnumerable<(string FullName, string Name)> Converters { get; }
     public IEnumerable<(string FullName, string Name)> TypeCasters { get; }
+    public IEnumerable<(string FullName, string Name)> CollectionTypeCasters { get; }
 }
 
 internal class PropertyInfo
@@ -77,14 +83,15 @@ internal class PropertyInfo
             .FirstOrDefault(x => x.
                 FullName == TypeNameConstants.ConvertibleCollectionAttribute ||
                 x.FullName.StartsWith($"{TypeNameConstants.ConvertibleCollectionAttribute}<"));
+        var collectionTypeCaster = collectionAttribute?.Generics
+            .FirstOrDefault();
         var propertyAttribute = attributes
             .FirstOrDefault(x => 
                 x.FullName == TypeNameConstants.ConvertiblePropertyAttribute ||
                 x.FullName.StartsWith($"{TypeNameConstants.ConvertiblePropertyAttribute}<"));
         var typeCaster = propertyAttribute?.Generics
             .FirstOrDefault();
-        //var typeCasterAttribute = attributes
-        //    .FirstOrDefault(x => x.FullName.StartsWith($"{TypeNameConstants.TypeCasterAttribute}<"));
+        
 
         IsValueCollection = valueCollectionAttribute != null;
         IsValue = valueAttribute != null;
@@ -95,6 +102,10 @@ internal class PropertyInfo
         TypeCasterFullName = typeCaster?.FullName;
         TypeCasterName = typeCaster?.Name;
         HasTypeCaster = !string.IsNullOrWhiteSpace(TypeCasterName);
+
+        CollectionCasterFullName = collectionTypeCaster?.FullName;
+        CollectionCasterName = collectionTypeCaster?.Name;
+        HasCollectionCaster = !string.IsNullOrWhiteSpace(CollectionCasterName);
 
         if (IsValue || IsValueCollection)
         {
@@ -124,6 +135,10 @@ internal class PropertyInfo
     public bool HasTypeCaster { get; }
     public string TypeCasterFullName { get; }
     public string TypeCasterName { get; }
+
+    public bool HasCollectionCaster { get; }
+    public string CollectionCasterFullName { get; }
+    public string CollectionCasterName { get; }
 
     public string ConversionTypeFullName { get;  }
     public string ConversionTypeName { get; }

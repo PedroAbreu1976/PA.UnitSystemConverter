@@ -1,7 +1,6 @@
 ﻿using PA.UnitSystemConverter.Core;
 using PA.UnitSystemConverter.Core.Extensions;
 using PA.UnitSystemConverter.Demo.Model;
-using System.Collections;
 using System.Collections.Immutable;
 
 namespace PA.UnitSystemConverter.Test;
@@ -37,65 +36,65 @@ public static class CollectionCasterTest
 
 #region This needs to be moved to the core library
 
-public static class CollectionCasterExtensions
-{
-    public static TCollection CastCollection<TCollection, TItem>(
-        this IEnumerable<TItem?> items,
-        ICollectionCaster<TCollection, TItem> caster)
-        where TCollection : IEnumerable<TItem?>
-        where TItem : class
-        => caster.Cast(items);
-}
+//public static class CollectionCasterExtensions
+//{
+//    public static TCollection CastCollection<TCollection, TItem>(
+//        this IEnumerable<TItem?> items,
+//        ICollectionCaster<TCollection, TItem> caster)
+//        where TCollection : IEnumerable<TItem?>
+//        where TItem : class
+//        => caster.Cast(items);
+//}
 
-public class EnumerableTypeCasterAttribute<TCollectionCaster>: Attribute
-    where TCollectionCaster : ICollectionCaster, new()
-{
-}
+//public class EnumerableTypeCasterAttribute<TCollectionCaster>: Attribute
+//    where TCollectionCaster : ICollectionCaster, new()
+//{
+//}
 
-public interface ICollectionCaster
-{
-    Type EnumerableType { get; }
+//public interface ICollectionCaster
+//{
+//    Type EnumerableType { get; }
 
-    IEnumerable Cast(IEnumerable items);
-}
+//    IEnumerable Cast(IEnumerable items);
+//}
 
-public interface ICollectionCaster<TCollection, TItem> : ICollectionCaster
-    where TCollection : IEnumerable<TItem?>
-    where TItem : class
-{
-    TCollection Cast(IEnumerable<TItem?> items);
+//public interface ICollectionCaster<TCollection, TItem> : ICollectionCaster
+//    where TCollection : IEnumerable<TItem?>
+//    where TItem : class
+//{
+//    TCollection Cast(IEnumerable<TItem?> items);
 
-    IEnumerable ICollectionCaster.Cast(IEnumerable items) =>
-        Cast(items?.Cast<TItem?>() ?? []);
+//    IEnumerable ICollectionCaster.Cast(IEnumerable items) =>
+//        Cast(items?.Cast<TItem?>() ?? []);
 
-}
+//}
 
-public class EnumerableCaster<TItem> : ICollectionCaster<IEnumerable<TItem?>, TItem>
-    where TItem : class
-{
-    public Type EnumerableType { get; } = typeof(IEnumerable<>);
+//public class EnumerableCaster<TItem> : ICollectionCaster<IEnumerable<TItem?>, TItem>
+//    where TItem : class
+//{
+//    public Type EnumerableType { get; } = typeof(IEnumerable<>);
 
-    public IEnumerable<TItem?> Cast(IEnumerable<TItem?> items)
-     => items ?? [];
-}
+//    public IEnumerable<TItem?> Cast(IEnumerable<TItem?> items)
+//     => items ?? [];
+//}
 
-public class ListCaster<TItem> : ICollectionCaster<List<TItem?>, TItem>
-    where TItem : class
-{
-    public Type EnumerableType { get; } = typeof(List<>);
+//public class ListCaster<TItem> : ICollectionCaster<List<TItem?>, TItem>
+//    where TItem : class
+//{
+//    public Type EnumerableType { get; } = typeof(List<>);
 
-    public List<TItem?> Cast(IEnumerable<TItem?> items)
-        => items as List<TItem?> ?? items?.ToList() ?? [];
-}
+//    public List<TItem?> Cast(IEnumerable<TItem?> items)
+//        => items as List<TItem?> ?? items?.ToList() ?? [];
+//}
 
-public class ArrayCaster<TItem> : ICollectionCaster<TItem?[] , TItem>
-    where TItem : class
-{
-    public Type EnumerableType { get; } = typeof(System.Array);
+//public class ArrayCaster<TItem> : ICollectionCaster<TItem?[] , TItem>
+//    where TItem : class
+//{
+//    public Type EnumerableType { get; } = typeof(System.Array);
 
-    public TItem?[] Cast(IEnumerable<TItem?> items)
-        => items as TItem?[] ?? items?.ToArray() ?? [];
-}
+//    public TItem?[] Cast(IEnumerable<TItem?> items)
+//        => items as TItem?[] ?? items?.ToArray() ?? [];
+//}
 
 #endregion
 

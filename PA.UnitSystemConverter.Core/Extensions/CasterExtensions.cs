@@ -53,4 +53,17 @@ public static class CasterExtensions
         }
         return item is null ? default : caster.CastBack(item);
     }
+
+    public static TCollection CastCollection<TCollection, TItem>(
+        this IEnumerable<TItem?> items,
+        ICollectionCaster<TCollection, TItem> caster)
+        where TCollection : IEnumerable<TItem?>
+        where TItem : class
+    {
+        if (caster is null)
+        {
+            throw new ArgumentNullException(nameof(caster));
+        }
+        return caster.Cast(items);
+    }
 }

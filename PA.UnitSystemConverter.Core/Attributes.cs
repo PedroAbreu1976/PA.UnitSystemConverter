@@ -60,6 +60,12 @@ public class ConvertibleCollectionAttribute : Attribute
 }
 
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field | AttributeTargets.Parameter, Inherited = false, AllowMultiple = false)]
+public class ConvertibleCollectionAttribute<TCaster> : Attribute
+    where TCaster : ICollectionCaster, new()
+{
+}
+
+[AttributeUsage(AttributeTargets.Property | AttributeTargets.Field | AttributeTargets.Parameter, Inherited = false, AllowMultiple = false)]
 public class ConvertiblePropertyAttribute : Attribute
 {
 }
