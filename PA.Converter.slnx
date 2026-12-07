@@ -3,6 +3,7 @@
     <File Path="README.md" />
   </Folder>
   <Folder Name="/Tests/">
+    <Project Path="PA.UnitSystemConverter.Tests/PA.UnitSystemConverter.Tests.csproj" Id="4c3a9de4-55b2-416a-b00c-eec7cd202945" />
     <Project Path="Tests/PA.UnitSystemConverter.Core.Tests/PA.UnitSystemConverter.Core.Tests.csproj" Id="1808d678-1f6f-49b1-91c2-ba8e53ad3c97" />
   </Folder>
   <Project Path="PA.UnitSystemConverter.Core/PA.UnitSystemConverter.Core.csproj" Id="fa576fa9-047d-4eb5-af1b-b4f489e90fe1" />
