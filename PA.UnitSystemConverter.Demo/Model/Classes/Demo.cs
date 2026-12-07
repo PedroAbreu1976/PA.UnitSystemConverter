@@ -62,7 +62,7 @@ public static class Demo
 
         return new House
         {
-            DistanceToCoffeshops = randomDistances,
+            DistanceToCoffeshops = randomDistances?.ToArray(),
             Landlord = CreatePerson(),
             Rooms = rooms
         };

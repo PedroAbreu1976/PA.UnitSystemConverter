@@ -10,7 +10,8 @@ public partial class House
     public IEnumerable<IRoom?>? Rooms { get; set; }
 
     [ConvertibleValueCollection<KilometerToMileConversion>]
-    public IEnumerable<double?>? DistanceToCoffeshops { get; set; }
+    [CollectionTypeCaster<ArrayCaster<double?>>]
+    public double?[]? DistanceToCoffeshops { get; set; }
 
     [ConvertibleProperty]
     public Person? Landlord { get; set; }

@@ -13,13 +13,13 @@ internal static partial class ConvertibleClassCreator
     private static string GetClassFieldValueText(this ConvertibleClassInfo classInfo, string methodName = null) =>
         classInfo.Properties
             .Where(x => x.IsValue || x.IsValueCollection)
-            .Select(x => $"{x.PropertyName} = _{x.PropertyName}Units.UnitSystem.To{methodName ?? x.DefaultUnitSystemName}({x.PropertyName}, {x.ConversionTypeInfo.FieldName});")
+            .Select(x => $"{x.PropertyName} = _{x.PropertyName}Units.UnitSystem.To{methodName ?? x.DefaultUnitSystemName}({x.PropertyName}, {x.ConversionTypeInfo.FieldName}){x.GetCollectionPropertyCaster()};")
             .Join("\n");
 
     private static string GetRecordFieldValueText(this ConvertibleClassInfo classInfo, string methodName = null) =>
     classInfo.Properties
         .Where(x => x.IsValue || x.IsValueCollection)
-        .Select(x => $"{x.PropertyName} = _{x.PropertyName}Units.UnitSystem.To{methodName ?? x.DefaultUnitSystemName}({x.PropertyName}, {x.ConversionTypeInfo.FieldName}),")
+        .Select(x => $"{x.PropertyName} = _{x.PropertyName}Units.UnitSystem.To{methodName ?? x.DefaultUnitSystemName}({x.PropertyName}, {x.ConversionTypeInfo.FieldName}){x.GetCollectionPropertyCaster()},")
         .Join("\n");
 
     private static string GetFieldUnitsText(this ConvertibleClassInfo classInfo, string methodName = null) =>

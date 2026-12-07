@@ -1,5 +1,4 @@
 using PA.UnitSystemConverter.Core.Extensions;
-using PA.UnitSystemConverter.Core.Tests.Model;
 
 namespace PA.UnitSystemConverter.Core.Tests;
 
@@ -58,5 +57,61 @@ public class ConversionDirectionTests
         Assert.Null(metric[0]);
         Assert.Equal(1.609344, metric[1]!.Value, 9);
         Assert.Equal(6.117635675337302, metric[2]!.Value, 9);
+    }
+
+    public class House : IConvertible<House>
+    {
+        public double?[]? DistanceToCoffeshops { get; set; }
+
+        private static readonly KilometerToMileConversion _KilometerToMileConversion = ConversionRegistry.GetConversion<KilometerToMileConversion>();
+        private UnitSystemStatus _UnitSystemStatus = UnitSystemStatus.Original;
+        private UnitInfo _DistanceToCoffeshopsUnits = ((UnitSystem)0).GetInfo(_KilometerToMileConversion);
+
+        private static readonly ArrayCaster<double?> _ArrayCaster = new();
+
+        public UnitSystemStatus GetUnitSystemStatus()
+        {
+            return _UnitSystemStatus;
+        }
+
+        public UnitInfo GetDistanceToCoffeshopsUnits()
+        {
+            return _DistanceToCoffeshopsUnits;
+        }
+
+        public House ToMetric()
+        {
+
+            DistanceToCoffeshops = _DistanceToCoffeshopsUnits.UnitSystem
+                .ToMetric(DistanceToCoffeshops, _KilometerToMileConversion)
+                .CastCollection(_ArrayCaster);
+            _DistanceToCoffeshopsUnits = UnitSystem.Metric
+                .GetInfo(_KilometerToMileConversion);
+            _UnitSystemStatus = UnitSystemStatus.Metric;
+            return this;
+        }
+
+        public House ToImperial()
+        {
+
+            DistanceToCoffeshops = _DistanceToCoffeshopsUnits.UnitSystem
+                .ToImperial(DistanceToCoffeshops, _KilometerToMileConversion)
+                .CastCollection(_ArrayCaster);
+            _DistanceToCoffeshopsUnits = UnitSystem.Imperial
+                .GetInfo(_KilometerToMileConversion);
+            _UnitSystemStatus = UnitSystemStatus.Imperial;
+            return this;
+        }
+
+        public House ToOriginal()
+        {
+
+            DistanceToCoffeshops = _DistanceToCoffeshopsUnits.UnitSystem
+                .ToMetric(DistanceToCoffeshops, _KilometerToMileConversion)
+                .CastCollection(_ArrayCaster);
+            _DistanceToCoffeshopsUnits = UnitSystem.Metric.GetInfo(_KilometerToMileConversion);
+            _UnitSystemStatus = UnitSystemStatus.Original;
+            return this;
+        }
     }
 }

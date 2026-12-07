@@ -22,7 +22,7 @@ public interface ICollectionCaster
 /// <typeparam name="TItem">The item type in the collection.</typeparam>
 public interface ICollectionCaster<TCollection, TItem> : ICollectionCaster
     where TCollection : IEnumerable<TItem?>
-    where TItem : class
+    //where TItem : class
 {
     /// <summary>Casts the supplied items to the configured collection type.</summary>
     /// <param name="items">The items to cast.</param>
@@ -37,7 +37,7 @@ public interface ICollectionCaster<TCollection, TItem> : ICollectionCaster
 /// <summary>Casts items to an enumerable collection.</summary>
 /// <typeparam name="TItem">The item type in the collection.</typeparam>
 public class EnumerableCaster<TItem> : ICollectionCaster<IEnumerable<TItem?>, TItem>
-    where TItem : class
+    //where TItem : class
 {
     /// <summary>Gets the generic enumerable type represented by this caster.</summary>
     public Type EnumerableType { get; } = typeof(IEnumerable<>);
@@ -52,7 +52,7 @@ public class EnumerableCaster<TItem> : ICollectionCaster<IEnumerable<TItem?>, TI
 /// <summary>Casts items to a list.</summary>
 /// <typeparam name="TItem">The item type in the list.</typeparam>
 public class ListCaster<TItem> : ICollectionCaster<List<TItem?>, TItem>
-    where TItem : class
+    //where TItem : class
 {
     /// <summary>Gets the generic list type represented by this caster.</summary>
     public Type EnumerableType { get; } = typeof(List<>);
@@ -67,7 +67,7 @@ public class ListCaster<TItem> : ICollectionCaster<List<TItem?>, TItem>
 /// <summary>Casts items to an array.</summary>
 /// <typeparam name="TItem">The item type in the array.</typeparam>
 public class ArrayCaster<TItem> : ICollectionCaster<TItem?[], TItem>
-    where TItem : class
+    //where TItem : class
 {
     /// <summary>Gets the array type represented by this caster.</summary>
     public Type EnumerableType { get; } = typeof(System.Array);

@@ -89,7 +89,7 @@ public static class CasterExtensions
         this IEnumerable<TItem?> items,
         ICollectionCaster<TCollection, TItem> caster)
         where TCollection : IEnumerable<TItem?>
-        where TItem : class
+        //where TItem : class
     {
         if (caster is null)
         {
