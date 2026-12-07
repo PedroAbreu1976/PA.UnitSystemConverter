@@ -10,29 +10,30 @@ internal static class Demo
         StringBuilder sb = new StringBuilder();
         var houses = CreateHouses(houseCount);
 
-        foreach (var house in houses)
+        foreach (var originalHouse in houses)
         {
+            var house = originalHouse;
             sb.AppendLine(house.AsText());
             if (conversionOption == ConversionOption.ImperialToOriginal || conversionOption == ConversionOption.ImperialToMetric)
             {
-                house.ToImperial();
+                house = house.ToImperial();
             }
             else if (conversionOption == ConversionOption.MetricToOriginal || conversionOption == ConversionOption.MetricToImperial)
             {
-                house.ToMetric();
+                house = house.ToMetric();
             }
             sb.AppendLine(house.AsText());
             if (conversionOption == ConversionOption.ImperialToMetric)
             {
-                house.ToMetric();
+                house = house.ToMetric();
             }
             else if (conversionOption == ConversionOption.MetricToImperial)
             {
-                house.ToImperial();
+                house = house.ToImperial();
             }
             else if (conversionOption == ConversionOption.ImperialToOriginal || conversionOption == ConversionOption.MetricToOriginal)
             {
-                house.ToOriginal();
+                house = house.ToOriginal();
             }
             sb.AppendLine(house.AsText());
 
@@ -51,7 +52,8 @@ internal static class Demo
             ? null
             : Enumerable.Range(0, 3)
                 .Select(_ => new Random().NextDouble() * 10)
-                .Select(x => RandomNull() ? new double?() : x);
+                .Select(x => RandomNull() ? new double?() : x)
+                .ToList();
 
         var rooms = RandomNull()
             ? null

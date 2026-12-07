@@ -11,52 +11,52 @@ public static class ConverterExtensions
     public static double? ToMetric<T>(this double? value, T conversion)
         where T : IConversion
     {
-        return value * conversion.Factor + conversion.Offset;
+        return (value - conversion.Offset) / conversion.Factor;
     }
 
     public static float? ToMetric<T>(this float? value, T conversion)
         where T : IConversion
     {
-        return value * (float)conversion.Factor + (float)conversion.Offset;
+        return (value - (float)conversion.Offset) / (float)conversion.Factor;
     }
 
     public static double? ToImperial<T>(this double? value, T conversion)
         where T : IConversion
     {
-        return (value - conversion.Offset) / conversion.Factor;
+        return value * conversion.Factor + conversion.Offset;
     }
 
     public static float? ToImperial<T>(this float? value, T conversion)
         where T : IConversion
     {
-        return (value - (float)conversion.Offset) / (float)conversion.Factor;
+        return value * (float)conversion.Factor + (float)conversion.Offset;
     }
 
     public static double ToMetric<T>(this double value, T conversion)
         where T : IConversion
     {
-        return value * conversion.Factor + conversion.Offset;
+        return (value - conversion.Offset) / conversion.Factor;
     }
 
     public static float ToMetric<T>(this float value, T conversion)
         where T : IConversion
     {
-        return value * (float)conversion.Factor + (float)conversion.Offset;
+        return (value - (float)conversion.Offset) / (float)conversion.Factor;
     }
 
     public static double ToImperial<T>(this double value, T conversion)
         where T : IConversion
     {
-        return (value - conversion.Offset) / conversion.Factor;
+        return value * conversion.Factor + conversion.Offset;
     }
 
     public static float ToImperial<T>(this float value, T conversion)
         where T : IConversion
     {
-        return (value - (float)conversion.Offset) / (float)conversion.Factor;
+        return value * (float)conversion.Factor + (float)conversion.Offset;
     }
 
-    //public static Span<float> ToMetric<T>(this Span<float> values, T conversion)
+    //public static Span<float> ToImperial<T>(this Span<float> values, T conversion)
     //    where T : IConversion
     //{
     //    TensorPrimitives.Multiply(values, (float)conversion.Factor, values);
@@ -67,7 +67,7 @@ public static class ConverterExtensions
     //    return values;
     //}
 
-    //public static Span<double> ToMetric<T>(this Span<double> values, T conversion)
+    //public static Span<double> ToImperial<T>(this Span<double> values, T conversion)
     //    where T : IConversion
     //{
     //    TensorPrimitives.Multiply(values, conversion.Factor, values);
@@ -78,7 +78,7 @@ public static class ConverterExtensions
     //    return values;
     //}
 
-    //public static Span<float> ToImperial<T>(this Span<float> values, T conversion)
+    //public static Span<float> ToMetric<T>(this Span<float> values, T conversion)
     //    where T : IConversion
     //{
     //    if (conversion.Offset != 0.0)
@@ -90,7 +90,7 @@ public static class ConverterExtensions
     //    return values;
     //}
 
-    //public static Span<double> ToImperial<T>(this Span<double> values, T conversion)
+    //public static Span<double> ToMetric<T>(this Span<double> values, T conversion)
     //    where T : IConversion
     //{
     //    if (conversion.Offset != 0.0)

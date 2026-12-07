@@ -51,7 +51,8 @@ public static class Demo
             ? null
             : Enumerable.Range(0, 3)
                 .Select(_ => new Random().NextDouble() * 10)
-                .Select(x => RandomNull() ? new double?() : x);
+                .Select(x => RandomNull() ? new double?() : x)
+                .ToList();
 
         var rooms = RandomNull()
             ? null

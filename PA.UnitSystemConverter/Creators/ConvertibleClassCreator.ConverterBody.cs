@@ -47,7 +47,7 @@ internal static partial class ConvertibleClassCreator
     private static string GetClassFieldCollectionText(this ConvertibleClassInfo classInfo, string methodName = null) =>
         classInfo.Properties
             .Where(x => x.IsCollection)
-            .Select(x => $"{x.GetPropertyNameWithCast()}.To{methodName ?? "Original"}();")
+            .Select(x => $"{x.PropertyName} = {x.GetPropertyNameWithCast()}.To{methodName ?? "Original"}(){x.GetCastBack()}{x.GetCollectionPropertyCaster()};")
             .Join("\n");
 
     private static string GetRecordFieldCollectionText(this ConvertibleClassInfo classInfo, string methodName = null) =>
@@ -71,7 +71,7 @@ internal static partial class ConvertibleClassCreator
     private static string GetClassFieldPropertyText(this ConvertibleClassInfo classInfo, string methodName = null) =>
         classInfo.Properties
             .Where(x => x.IsProperty)
-            .Select(x => $"{GetPropertyNameWithCaster(x)}?.To{methodName ?? "Original"}();")
+            .Select(x => $"{x.PropertyName} = {GetPropertyNameWithCaster(x)}?.To{methodName ?? "Original"}();")
             .Join("\n");
 
     private static string GetRecordFieldPropertyText(this ConvertibleClassInfo classInfo, string methodName = null) =>
