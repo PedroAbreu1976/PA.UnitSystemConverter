@@ -1,6 +1,5 @@
 ﻿using PA.UnitSystemConverter.Core;
 using PA.UnitSystemConverter.Demo.Model;
-using PA.UnitSystemConverter.Demo.Model.Classes;
 
 ConversionRegistry.RegisterConversion(new DummyConversion());
 
