@@ -1,0 +1,53 @@
+name: Publish NuGet package
+on:
+  release:
+    types:
+      - published
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore
+        run: dotnet restore PA.Converter.slnx
+      - name: Test
+        run: dotnet test PA.Converter.slnx --configuration Release --no-restore
+      - name: Pack
+        run: >-
+          dotnet pack PA.UnitSystemConverter/PA.UnitSystemConverter.csproj
+          --configuration Release
+          --no-restore
+          --output artifacts/nuget
+          -p:GeneratePackageOnBuild=false
+      - name: Select package
+        id: package
+        shell: bash
+        run: |
+          mapfile -t packages < <(find artifacts/nuget -maxdepth 1 -type f -name '*.nupkg' -print)
+          if [[ ${#packages[@]} -ne 1 ]]; then
+            echo "Expected exactly one NuGet package, found ${#packages[@]}:" >&2
+            printf '  %s\n' "${packages[@]}" >&2
+            exit 1
+          fi
+          version="$(dotnet msbuild PA.UnitSystemConverter/PA.UnitSystemConverter.csproj -getProperty:Version -nologo)"
+          expected="artifacts/nuget/PA.UnitSystemConverter.${version}.nupkg"
+          if [[ "${packages[0]}" != "$expected" ]]; then
+            echo "Expected package '$expected', found '${packages[0]}'." >&2
+            exit 1
+          fi
+          echo "package-path=${packages[0]}" >> "$GITHUB_OUTPUT"
+      - name: Publish to NuGet.org
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: >-
+          dotnet nuget push "${{ steps.package.outputs.package-path }}"
+          --source https://api.nuget.org/v3/index.json
+          --api-key "$NUGET_API_KEY"
+          --skip-duplicate
