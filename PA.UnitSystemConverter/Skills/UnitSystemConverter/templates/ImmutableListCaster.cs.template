@@ -1,0 +1,19 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using PA.UnitSystemConverter.Core;
+
+namespace {{Namespace}};
+
+public sealed class ImmutableListCaster<TItem> : ICollectionCaster<ImmutableList<TItem?>, TItem>
+{
+	public Type EnumerableType { get; } = typeof(ImmutableList<>);
+
+	public ImmutableList<TItem?> Cast(IEnumerable<TItem?> items) => items.ToImmutableList();
+}
+
+// Example on a convertible model:
+// [ConvertibleCollection]
+// [CollectionTypeCaster<ImmutableListCaster<IRoom>>]
+// [TypeCaster<RoomCaster>]
+// public ImmutableList<IRoom?>? Rooms { get; set; }

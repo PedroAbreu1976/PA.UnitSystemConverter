@@ -1,0 +1,13 @@
+using PA.UnitSystemConverter.Core;
+
+namespace {{Namespace}};
+
+[Convertible(UnitSystem.Imperial)]
+public partial class {{ModelName}}
+{
+	[ConvertibleValue<CelsiusToFahrenheitConversion>]
+	public double Temperature { get; set; }
+
+	[ConvertibleValue<MeterToFeetConversion>(UnitSystem.Metric)]
+	public double Elevation { get; set; }
+}

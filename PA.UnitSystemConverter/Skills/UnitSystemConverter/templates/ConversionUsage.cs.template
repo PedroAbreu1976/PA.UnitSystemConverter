@@ -1,0 +1,14 @@
+using PA.UnitSystemConverter.Core.Extensions;
+
+// For a class, conversion updates the same instance.
+var classModel = new {{ClassModelName}} { Height = 1.8, Weight = 75 };
+classModel.ToImperial();
+var heightUnits = classModel.GetHeightUnits();
+Console.WriteLine($"{classModel.Height} {heightUnits.Symbol}");
+classModel.ToOriginal();
+
+// For a record, retain the returned copy; the original is unchanged.
+var originalRecord = new {{RecordModelName}}(Height: 1.8, Weight: 75, Temperature: null);
+var imperialRecord = originalRecord.ToImperial();
+Console.WriteLine($"{imperialRecord.Height} {imperialRecord.GetHeightUnits().Symbol}");
+var metricRecord = imperialRecord.ToMetric();

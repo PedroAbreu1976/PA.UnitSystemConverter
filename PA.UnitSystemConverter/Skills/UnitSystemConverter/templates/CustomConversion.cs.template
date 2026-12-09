@@ -1,0 +1,16 @@
+using PA.UnitSystemConverter.Core;
+
+namespace {{Namespace}};
+
+public sealed class {{ConversionName}} : IConversion
+{
+	public double Factor => {{Factor}};
+	public double Offset => {{Offset}};
+	public string MetricUnit => "{{MetricUnit}}";
+	public string ImperialUnit => "{{ImperialUnit}}";
+	public string MetricUnitSymbol => "{{MetricSymbol}}";
+	public string ImperialUnitSymbol => "{{ImperialSymbol}}";
+}
+
+// In application startup, register once before using generated conversion methods:
+// ConversionRegistry.RegisterConversion(new {{ConversionName}}());

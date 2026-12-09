@@ -1,0 +1,16 @@
+using PA.UnitSystemConverter.Core;
+
+namespace {{Namespace}};
+
+[Convertible]
+public partial class {{ModelName}}
+{
+	[ConvertibleValue<MeterToFeetConversion>]
+	public double Height { get; set; }
+
+	[ConvertibleValue<KilogramToPoundConversion>]
+	public double Weight { get; set; }
+
+	[ConvertibleValue<CelsiusToFahrenheitConversion>]
+	public float? Temperature { get; set; }
+}

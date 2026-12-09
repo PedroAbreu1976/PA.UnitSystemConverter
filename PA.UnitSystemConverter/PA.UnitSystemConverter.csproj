@@ -30,12 +30,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\PA.UnitSystemConverter.Core\PA.UnitSystemConverter.Core.csproj"
-						  PrivateAssets="all" />
-		<None Include="$(TargetDir)PA.UnitSystemConverter.Core.dll"
-			  Pack="true"
-			  PackagePath="lib/netstandard2.1/"
-			  Visible="false" />
+		<ProjectReference Include="..\PA.UnitSystemConverter.Core\PA.UnitSystemConverter.Core.csproj" PrivateAssets="all" />
+		<None Include="$(TargetDir)PA.UnitSystemConverter.Core.dll" Pack="true" PackagePath="lib/netstandard2.1/" Visible="false" />
 	</ItemGroup>
 
 

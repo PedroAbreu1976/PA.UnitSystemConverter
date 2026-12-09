@@ -1,0 +1,62 @@
+using PA.UnitSystemConverter.Core;
+
+namespace {{Namespace}};
+
+public interface IPerson
+{
+	double Height { get; }
+}
+
+public interface IRoom
+{
+    double Area { get; }
+    IPerson? Occupant { get; }
+}
+
+[Convertible]
+public partial class Person : IPerson
+{
+    [ConvertibleValue<MeterToFeetConversion>]
+    public double Height { get; set; }
+}
+
+[Convertible]
+public partial class Room : IRoom
+{
+    [ConvertibleValue<SquareMeterToSquareFootConversion>]
+    public double Area { get; set; }
+
+    [ConvertibleProperty]
+    [TypeCaster<PersonCaster>]
+    public IPerson? Occupant { get; set; }
+}
+
+[Convertible]
+public partial class {{HouseModelName}}
+{
+    [ConvertibleCollection]
+    [CollectionTypeCaster<EnumerableCaster<IRoom>>]
+    [TypeCaster<RoomCaster>]
+    public IEnumerable<IRoom?>? Rooms { get; set; }
+
+    [ConvertibleValueCollection<KilometerToMileConversion>]
+    [CollectionTypeCaster<ArrayCaster<double?>>]
+    public double?[]? DistanceToShops { get; set; }
+
+    [ConvertibleProperty]
+    public Person? Landlord { get; set; }
+}
+
+public sealed class PersonCaster : ITypeCaster<IPerson?, Person?>
+{
+	public Person? Cast(IPerson? source) => source as Person;
+
+	public IPerson? CastBack(Person? target) => target;
+}
+
+public sealed class RoomCaster : ITypeCaster<IRoom?, Room?>
+{
+	public Room? Cast(IRoom? source) => source as Room;
+
+	public IRoom? CastBack(Room? target) => target;
+}
