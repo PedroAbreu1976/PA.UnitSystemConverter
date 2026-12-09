@@ -7,7 +7,7 @@
 	  <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
 	  <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 	  <IncludeBuildOutput>false</IncludeBuildOutput>
-	  <Version>0.0.2</Version>
+	  <Version>0.0.3</Version>
   </PropertyGroup>
 
 	<ItemGroup>

@@ -1,5 +1,10 @@
 <Project>
-  <PropertyGroup>
+  <PropertyGroup Condition="'$(PAUnitConverterSkillRoot)' == ''">
+	<!-- The ancestor search finds files: HEAD identifies a .git directory; .git itself identifies a worktree or submodule. -->
+	<_PAUnitConverterGitDirectoryRoot>$([MSBuild]::GetDirectoryNameOfFileAbove('$(MSBuildProjectDirectory)', '.git\HEAD'))</_PAUnitConverterGitDirectoryRoot>
+	<_PAUnitConverterGitFileRoot>$([MSBuild]::GetDirectoryNameOfFileAbove('$(MSBuildProjectDirectory)', '.git'))</_PAUnitConverterGitFileRoot>
+	<PAUnitConverterSkillRoot>$(_PAUnitConverterGitDirectoryRoot)</PAUnitConverterSkillRoot>
+	<PAUnitConverterSkillRoot Condition="$(_PAUnitConverterGitFileRoot.Length) &gt; $(_PAUnitConverterGitDirectoryRoot.Length)">$(_PAUnitConverterGitFileRoot)</PAUnitConverterSkillRoot>
 	<PAUnitConverterSkillRoot Condition="'$(PAUnitConverterSkillRoot)' == ''">$(MSBuildProjectDirectory)</PAUnitConverterSkillRoot>
   </PropertyGroup>
 

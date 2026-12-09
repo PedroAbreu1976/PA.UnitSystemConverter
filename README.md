@@ -26,9 +26,9 @@ The package targets .NET Standard 2.1. Use it from a compatible .NET target and 
 
 ### Copilot skill
 
-On the first non-design-time build, the package copies its Copilot skill and templates to `.github/skills/unit-system-converter` under the consuming project's directory. Supported versions of Visual Studio and VS Code can discover it there when that directory is inside the open workspace. Restore alone does not install it. Start a new Copilot chat after the build; the agent chooses whether to use the skill based on the request.
+On the first non-design-time build, the package copies its Copilot skill and templates to `.github/skills/unit-system-converter` under the nearest Git repository root above or containing the consuming project. Detection supports ordinary repositories (`.git/HEAD`) and worktrees or submodules (`.git` files), without requiring the Git executable. If no repository is found, the package uses the consuming project's directory. Supported versions of Visual Studio and VS Code can discover the skill when its root is the open workspace root. Restore alone does not install it. Start a new Copilot chat after the build; the agent chooses whether to use the skill based on the request.
 
-For a project in a subdirectory, set the skill root to the open workspace root. For example, in a `Directory.Build.props` at that root:
+To override automatic detection, set `PAUnitConverterSkillRoot` to the desired workspace root. For example, in a `Directory.Build.props` at that root:
 
 ```xml
 <Project>
@@ -37,6 +37,8 @@ For a project in a subdirectory, set the skill root to the open workspace root. 
   </PropertyGroup>
 </Project>
 ```
+
+Existing project-level copies are not moved or deleted when root detection selects a different destination. Remove obsolete copies after preserving any local changes.
 
 The target does not overwrite an existing skill directory, including on package upgrades. To install an updated version, remove the old directory after preserving any local changes and rebuild. Set `PAUnitConverterInstallSkill` to `false` in the consuming project or `Directory.Build.props` to opt out. Installation requires the package's build assets and write access to the chosen directory.
 
