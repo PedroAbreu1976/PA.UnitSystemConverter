@@ -53,7 +53,7 @@ Class collection conversion updates each class instance in place and returns the
 
 A nested model must itself be convertible. If a property is exposed as an interface, use an `ITypeCaster<TSource, TTarget>` implementation to convert to the concrete generated model and back. Caster types must have a public parameterless constructor.
 
-For a collection of interface-typed models, combine `[ConvertibleCollection]`, the item `[TypeCaster<TCaster>]`, and `[CollectionTypeCaster<TCaster>]` configured for the desired interface collection type. See `templates/NestedModelsAndCollections.cs.template` for nested and collection annotations and casters, or `PA.UnitSystemConverter.Demo/Model/Classes/House.cs`, `Room.cs`, and `PersonCaster.cs` for runnable examples.
+For a collection of interface-typed models, combine `[ConvertibleCollection]`, the item `[TypeCaster<TCaster>]`, and `[CollectionTypeCaster<TCaster>]` configured for the desired interface collection type. See `templates/NestedModelsAndCollections.cs.template` for nested and collection annotations and casters.
 
 ## Custom conversions
 
@@ -72,14 +72,14 @@ A custom conversion referenced by an annotation must have a public parameterless
 
 Reusable C# templates are in `templates/`. Copy the relevant `.cs.template` file into the consuming project and replace the `{{...}}` tokens before compiling:
 
-- `ConvertibleClass.cs.template` and `ConvertibleRecord.cs.template`: scalar and nullable-value models, following the demo's `Person` examples.
-- `NestedModelsAndCollections.cs.template`: nested convertible types, interface casters, a model collection, and a nullable numeric array, following the demo's `House`, `Room`, and `Person` examples.
+- `ConvertibleClass.cs.template` and `ConvertibleRecord.cs.template`: scalar and nullable-value models.
+- `NestedModelsAndCollections.cs.template`: nested convertible types, interface casters, a model collection, and a nullable numeric array.
 - `ImmutableListCaster.cs.template`: a custom `ICollectionCaster` that returns an `ImmutableList<TItem?>`, with example model annotations. Reference `System.Collections.Immutable` if it is not included by the target framework.
 - `CustomConversion.cs.template`: a custom `IConversion` implementation. Add its commented registration line to application startup, once, before conversion.
 - `ConversionUsage.cs.template`: generated accessors and conversion calls, including the class-mutating and record-copy behavior.
 - `UnitSystemOverrides.cs.template`: a model-level default unit system with a value-level override.
 
-The templates are starting points, not a package/project scaffold: ensure referenced interfaces and model types match the application, use the appropriate built-in conversion types for its units, and preserve nullable and collection shapes. The demo project `PA.UnitSystemConverter.Demo.Nuget` contains complete runnable counterparts.
+The templates are starting points, not a package/project scaffold: ensure referenced interfaces and model types match the application, use the appropriate built-in conversion types for its units, and preserve nullable and collection shapes.
 
 ## Troubleshooting checklist
 

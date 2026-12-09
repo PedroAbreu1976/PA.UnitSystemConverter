@@ -1,0 +1,21 @@
+<Project>
+  <PropertyGroup>
+	<PAUnitConverterSkillRoot Condition="'$(PAUnitConverterSkillRoot)' == ''">$(MSBuildProjectDirectory)</PAUnitConverterSkillRoot>
+  </PropertyGroup>
+
+  <Target Name="InstallPAUnitConverterSkill"
+		  BeforeTargets="Build"
+		  Condition="'$(DesignTimeBuild)' != 'true'
+					 and '$(PAUnitConverterInstallSkill)' != 'false'
+					 and !Exists('$(PAUnitConverterSkillRoot)\.github\skills\unit-system-converter')">
+	<ItemGroup>
+	  <_PAUnitConverterSkillFiles Include="$(MSBuildThisFileDirectory)..\Skills\unit-system-converter\**\*" />
+	</ItemGroup>
+
+	<Error Condition="'@(_PAUnitConverterSkillFiles)' == ''"
+		   Text="PA.UnitSystemConverter skill files are missing from the NuGet package." />
+
+	<Copy SourceFiles="@(_PAUnitConverterSkillFiles)"
+		  DestinationFiles="@(_PAUnitConverterSkillFiles->'$(PAUnitConverterSkillRoot)\.github\skills\unit-system-converter\%(RecursiveDir)%(Filename)%(Extension)')" />
+  </Target>
+</Project>

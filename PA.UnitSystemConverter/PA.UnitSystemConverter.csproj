@@ -7,7 +7,7 @@
 	  <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
 	  <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 	  <IncludeBuildOutput>false</IncludeBuildOutput>
-	  <Version>0.0.1</Version>
+	  <Version>0.0.2</Version>
   </PropertyGroup>
 
 	<ItemGroup>
@@ -34,5 +34,9 @@
 		<None Include="$(TargetDir)PA.UnitSystemConverter.Core.dll" Pack="true" PackagePath="lib/netstandard2.1/" Visible="false" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<None Update="Skills\unit-system-converter\**\*" Pack="true" PackagePath="%(Identity)" />
+		<None Update="build\PA.UnitSystemConverter.targets" Pack="true" PackagePath="build\PA.UnitSystemConverter.targets" />
+	</ItemGroup>
 
 </Project>
