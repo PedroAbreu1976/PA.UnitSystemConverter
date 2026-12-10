@@ -5,7 +5,6 @@
 	  <LangVersion>latest</LangVersion>
 	  <IsRoslynComponent>true</IsRoslynComponent>
 	  <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
-	  <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 	  <IncludeBuildOutput>false</IncludeBuildOutput>
 	  <Version>0.0.5</Version>
   </PropertyGroup>
